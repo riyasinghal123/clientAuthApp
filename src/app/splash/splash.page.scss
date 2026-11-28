@@ -1,0 +1,249 @@
+.splash-page {
+  --background: #f6f9fe;
+
+  /* Theme colors */
+  --primary: #134F9E;
+  --primary-dark: #0D3C83;
+  --accent: #F5A21B;
+
+  /* RGB versions (for rgba transparency) */
+  --primary-rgb: 19, 79, 158;
+  --primary-dark-rgb: 13, 60, 131;
+  --accent-rgb: 245, 162, 27;
+}
+
+.splash-wrapper {
+  position: relative;
+  z-index: 2;
+
+  min-height: 100vh;
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  padding: 30px;
+  box-sizing: border-box;
+}
+
+/* =========================
+   BACKGROUND GLOW
+========================= */
+
+.glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.glow-one {
+  width: 260px;
+  height: 260px;
+
+  top: -80px;
+  right: -80px;
+
+  background: var(--accent);
+}
+
+.glow-two {
+  width: 220px;
+  height: 220px;
+
+  bottom: -70px;
+  left: -70px;
+
+  background: var(--primary);
+}
+
+/* =========================
+   LOGO
+========================= */
+
+.logo-container {
+  animation: logoEnter 1s ease-out forwards;
+}
+
+.logo-ring {
+  width: 155px;
+  height: 155px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: rgba(255, 255, 255, 0.8);
+
+  border: 1px solid rgba(255, 255, 255, 0.9);
+
+  box-shadow:
+    0 20px 50px rgba(var(--primary-dark-rgb), 0.15),
+    0 0 0 10px rgba(var(--accent-rgb), 0.12);
+
+  backdrop-filter: blur(15px);
+
+  animation: logoFloat 3s ease-in-out infinite;
+}
+
+.splash-logo {
+  width: 115px;
+  height: 115px;
+
+  object-fit: contain;
+
+  border-radius: 50%;
+}
+
+/* =========================
+   BRAND
+========================= */
+
+.brand-section {
+  text-align: center;
+  margin-top: 30px;
+
+  animation: brandEnter 1s ease-out 0.25s both;
+}
+
+.brand-section h1 {
+  margin: 0;
+
+  font-size: 38px;
+  line-height: 1.1;
+
+  font-weight: 800;
+  letter-spacing: -1.5px;
+
+  color: var(--primary-dark);
+}
+
+.brand-section h1 span {
+  color: var(--accent);
+}
+
+.brand-section p {
+  margin: 12px 0 0;
+
+  font-size: 14px;
+  font-weight: 500;
+
+  letter-spacing: 1.2px;
+
+  color: rgba(var(--primary-dark-rgb), 0.65);
+}
+
+/* =========================
+   BOTTOM PROGRESS
+========================= */
+
+.bottom-section {
+  position: absolute;
+
+  left: 50%;
+  bottom: 45px;
+
+  transform: translateX(-50%);
+
+  width: 80px;
+
+  z-index: 3;
+}
+
+.progress-line {
+  width: 80px;
+  height: 3px;
+
+  overflow: hidden;
+
+  border-radius: 10px;
+
+  background: rgba(var(--primary-rgb), 0.15);
+}
+
+.progress-line span {
+  display: block;
+
+  width: 35%;
+  height: 100%;
+
+  border-radius: 10px;
+
+  background: linear-gradient(90deg, var(--accent), var(--primary));
+
+  animation: progress 2.5s ease-in-out forwards;
+}
+
+/* =========================
+   ANIMATIONS (unchanged)
+========================= */
+
+@keyframes logoEnter {
+  0% {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes logoFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes brandEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes progress {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+/* =========================
+   SMALL DEVICES (unchanged)
+========================= */
+
+@media (max-width: 380px) {
+  .logo-ring {
+    width: 135px;
+    height: 135px;
+  }
+
+  .splash-logo {
+    width: 100px;
+    height: 100px;
+  }
+
+  .brand-section h1 {
+    font-size: 32px;
+  }
+}

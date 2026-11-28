@@ -1,0 +1,613 @@
+
+:host {
+  --primary: #1769c2;
+  --primary-dark: #10458d;
+  --primary-light: #3d91ff;
+  --accent: #f9a313;
+
+  --page-bg: #071326;
+  --card-bg: #101f37;
+  --field-bg: #12213a;
+  --field-border: #263b5d;
+
+  --heading: #ffffff;
+  --text: #dce5f3;
+  --muted: #91a1bb;
+
+  --danger: #ff3b30;
+  --danger-bg: #2b1719;
+  --danger-border: #682b28;
+
+  --success: #5cdb9b;
+  --success-bg: #10291f;
+  --success-border: #24583e;
+
+  --radius: 18px;
+}
+
+ion-content {
+  --background: var(--page-bg);
+  --padding-top: 0;
+  --padding-bottom: 0;
+}
+
+/* Main page */
+.otp-container {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  flex-direction: column;
+
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 500px;
+  min-height: 100%;
+  margin: 0 auto;
+
+  padding: max(22px, env(safe-area-inset-top))
+    clamp(20px, 6vw, 32px)
+    max(22px, env(safe-area-inset-bottom));
+
+  overflow: hidden;
+  color: var(--heading);
+  font-family: inherit;
+}
+
+/* Blue header background matching registration page */
+.hero-background {
+  position: absolute;
+  z-index: -1;
+
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: clamp(330px, 43vh, 420px);
+
+  background: linear-gradient(
+    155deg,
+    #1b559f 0%,
+    #14488c 52%,
+    #103a76 100%
+  );
+
+  border-radius: 0 0 42px 42px;
+}
+
+/* Back button */
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+
+  min-height: 44px;
+  margin: 0 0 18px -7px;
+  padding: 0 10px;
+
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+
+  color: #e0eaf8;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.back-button:active {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.back-arrow {
+  font-size: 21px;
+  line-height: 1;
+}
+
+/* Icon */
+.brand-icon {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 15px;
+}
+
+.otp-icon {
+  display: grid;
+  place-items: center;
+
+  width: 76px;
+  height: 76px;
+  box-sizing: border-box;
+
+  border: 6px solid #ffffff;
+  border-radius: 23px;
+
+  background: #eef3ff;
+  color: #1a66c5;
+
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
+}
+
+.otp-icon svg {
+  display: block;
+  width: 37px;
+  height: 37px;
+}
+
+/* Heading */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  margin: 0 0 9px;
+
+  color: #a9ceff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+.eyebrow::before,
+.eyebrow::after {
+  content: "";
+  width: 19px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+h1 {
+  margin: 0;
+
+  color: #ffffff;
+  font-size: clamp(27px, 7vw, 34px);
+  font-weight: 800;
+  line-height: 1.17;
+  letter-spacing: -0.7px;
+  text-align: center;
+}
+
+h1 span {
+  color: var(--accent);
+}
+
+.description {
+  max-width: 350px;
+  margin: 12px auto 26px;
+
+  color: #d1def2;
+  font-size: 14.5px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* Dark verification card */
+.otp-card {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+
+  margin-top: 8px;
+  padding: 25px 22px 23px;
+
+  border: 1px solid #263a59;
+  border-radius: 24px;
+
+  background: var(--card-bg);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.23);
+}
+
+/* Small orange highlight on card */
+.card-accent {
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+
+  width: 66px;
+  height: 5px;
+
+  border-radius: 0 0 6px 6px;
+  background: var(--accent);
+}
+
+/* Email information card */
+.email-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+
+  min-width: 0;
+  box-sizing: border-box;
+
+  margin-bottom: 25px;
+  padding: 13px;
+
+  border: 1px solid var(--field-border);
+  border-radius: 16px;
+
+  background: var(--field-bg);
+}
+
+.email-symbol {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+
+  width: 46px;
+  height: 46px;
+
+  border-radius: 14px;
+  background: #172f54;
+  color: var(--primary-light);
+}
+
+.email-symbol svg {
+  width: 23px;
+  height: 23px;
+}
+
+.email-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.email-details span {
+  display: block;
+  margin-bottom: 5px;
+
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.email-details strong {
+  display: block;
+  overflow-wrap: anywhere;
+
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+/* OTP label */
+form > label {
+  display: block;
+  margin-bottom: 11px;
+
+  color: #9ec8ff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* OTP input */
+.otp-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 68px;
+  padding: 9px 12px;
+
+  border: 1.5px solid #315784;
+  border-radius: 17px;
+  background: var(--field-bg);
+
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.otp-field:focus-within {
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 3px rgba(61, 145, 255, 0.15);
+}
+
+.otp-field-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+
+  width: 48px;
+  height: 48px;
+
+  border-radius: 14px;
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.otp-field-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.otp-input {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+
+  height: 46px;
+  padding: 0 3px;
+
+  border: none;
+  outline: none;
+  border-radius: 8px;
+
+  background: transparent;
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: clamp(21px, 6vw, 27px);
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  text-align: center;
+
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.otp-input::placeholder {
+  color: #687d9c;
+  opacity: 1;
+}
+
+.otp-hint {
+  margin: 10px 4px 0;
+
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* Error and success messages */
+.error-message,
+.success-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+
+  box-sizing: border-box;
+  margin: 16px 0 0;
+  padding: 12px 13px;
+
+  border: 1px solid;
+  border-radius: 14px;
+
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.error-message {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.success-message {
+  border-color: var(--success-border);
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.message-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+
+  width: 19px;
+  height: 19px;
+
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* Main action */
+.verify-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 60px;
+
+  margin-top: 22px;
+  padding: 12px 18px;
+
+  border: none;
+  border-radius: 17px;
+
+  background: linear-gradient(
+    110deg,
+    #1956a1 0%,
+    #12468e 100%
+  );
+
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 750;
+
+  box-shadow: 0 9px 22px rgba(10, 57, 117, 0.3);
+
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  transition: transform 0.15s, opacity 0.2s;
+}
+
+.verify-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.verify-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+  box-shadow: none;
+}
+
+.button-arrow {
+  color: var(--accent);
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* Resend OTP */
+.resend-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px 7px;
+
+  margin-top: 22px;
+
+  color: var(--muted);
+  font-size: 13.5px;
+  text-align: center;
+}
+
+.resend-row button {
+  padding: 6px 3px;
+
+  border: none;
+  background: transparent;
+
+  color: var(--primary-light);
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 700;
+
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.resend-row button:active {
+  color: var(--accent);
+}
+
+/* Bottom security note */
+.security-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  margin-top: auto;
+  padding-top: 25px;
+
+  color: #7e8da5;
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.security-note svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+
+/* Smaller phones */
+@media (max-width: 380px) {
+  .otp-container {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .otp-card {
+    padding: 22px 16px 19px;
+    border-radius: 21px;
+  }
+
+  .email-card {
+    gap: 10px;
+    padding: 11px;
+  }
+
+  .email-symbol {
+    width: 41px;
+    height: 41px;
+  }
+
+  .otp-field {
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .otp-field-icon {
+    width: 42px;
+    height: 46px;
+  }
+
+  .otp-input {
+    font-size: 22px;
+    letter-spacing: 0.22em;
+  }
+
+  .description {
+    font-size: 13.5px;
+  }
+}
+
+/* Short screens: allow scrolling rather than clipping content */
+@media (max-height: 700px) {
+  .otp-container {
+    padding-top: max(12px, env(safe-area-inset-top));
+  }
+
+  .brand-icon {
+    margin-bottom: 10px;
+  }
+
+  .otp-icon {
+    width: 62px;
+    height: 62px;
+    border-radius: 19px;
+  }
+
+  .otp-icon svg {
+    width: 31px;
+    height: 31px;
+  }
+
+  .description {
+    margin-bottom: 17px;
+  }
+
+  .otp-card {
+    padding-top: 22px;
+  }
+
+  .email-card {
+    margin-bottom: 18px;
+  }
+
+  .security-note {
+    margin-top: 20px;
+  }
+}
+
+/* Respect device safe areas and prevent horizontal overflow */
+@supports (padding: max(0px)) {
+  ion-content {
+    --overflow: auto;
+  }
+}

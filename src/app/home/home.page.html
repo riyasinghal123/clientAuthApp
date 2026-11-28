@@ -1,0 +1,134 @@
+
+<ion-content [fullscreen]="true">
+  <div class="login-page">
+
+    <!-- Top branding -->
+    <div class="hero">
+      <div class="logo-box">
+        <img src="assets/surakshalogo.png" alt="Suraksha Saathi" />
+      </div>
+
+      <h1>Suraksha Saathi</h1>
+      <p>Your personal safety companion</p>
+    </div>
+
+    <!-- Login Card -->
+    <div class="login-card">
+
+      <h2>Welcome back</h2>
+
+      <p class="subtitle">
+        Sign in to access your personal account
+      </p>
+
+      <!-- Email -->
+      <div class="field">
+        <div class="field-icon">
+          <ion-icon name="mail-outline"></ion-icon>
+        </div>
+
+        <div class="field-content">
+          <label for="login-email">Email address</label>
+
+          <input
+            id="login-email"
+            type="email"
+            placeholder="Enter your email"
+            autocomplete="email"
+            [(ngModel)]="email"
+            name="email"
+            required
+          />
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="field">
+        <div class="field-icon">
+          <ion-icon name="lock-closed-outline"></ion-icon>
+        </div>
+
+        <div class="field-content">
+          <label for="login-password">Password</label>
+
+          <input
+            id="login-password"
+            [type]="showPassword ? 'text' : 'password'"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            [(ngModel)]="password"
+            name="password"
+            required
+          />
+        </div>
+
+        <button
+          class="eye-button"
+          type="button"
+          [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+          (click)="showPassword = !showPassword"
+        >
+          <ion-icon
+            [name]="showPassword ? 'eye-off-outline' : 'eye-outline'">
+          </ion-icon>
+        </button>
+      </div>
+
+      <!-- Error Message -->
+      @if (error) {
+        <div class="error-message" role="alert">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <span>{{ error }}</span>
+        </div>
+      }
+
+      <!-- Forgot Password -->
+      <div class="forgot-row">
+        <button
+          type="button"
+          class="forgot-button"
+          (click)="forgot()">
+          Forgot password?
+        </button>
+      </div>
+
+      <!-- Sign In -->
+      <button
+        type="button"
+        class="login-button"
+        (click)="submit()"
+        [disabled]="isLoading">
+
+        <span>{{ isLoading ? 'Signing in...' : 'Sign In' }}</span>
+
+        @if (!isLoading) {
+          <ion-icon name="arrow-forward-outline"></ion-icon>
+        }
+      </button>
+
+      <!-- MPIN Login -->
+      <div class="divider">
+        <span>or</span>
+      </div>
+
+      <button
+        type="button"
+        class="mpin-button"
+        (click)="mpin()">
+
+        <ion-icon name="keypad-outline"></ion-icon>
+        <span>Login with MPIN</span>
+      </button>
+
+      <!-- Registration -->
+      <p class="register-text">
+        New to Suraksha Saathi?
+
+        <button type="button" (click)="register()">
+          Create an account
+        </button>
+      </p>
+
+    </div>
+  </div>
+</ion-content>

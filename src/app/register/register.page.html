@@ -1,0 +1,140 @@
+<ion-content [fullscreen]="true">
+  <div class="register-page">
+
+    <!-- Top branding -->
+    <div class="hero">
+      <div class="logo-box">
+        <img src="assets/surakshalogo.png" alt="Suraksha Saathi" />
+      </div>
+      <h1>Create your account</h1>
+      <p>Join Suraksha Saathi to access your personal dashboard</p>
+    </div>
+
+    <!-- Registration card -->
+    <div class="register-card">
+      <form (ngSubmit)="register()" class="register-form">
+
+        <!-- Email -->
+        <div class="field-group">
+          <div class="field">
+            <div class="field-icon">
+              <ion-icon name="mail-outline"></ion-icon>
+            </div>
+            <div class="field-content">
+              <label for="email">Email address</label>
+              <input
+                id="email"
+                type="email"
+                name="email"
+                [(ngModel)]="email"
+                (ngModelChange)="clearError()"
+                placeholder="you@example.com"
+                autocomplete="email"
+                required
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="field-group">
+          <div class="field">
+            <div class="field-icon">
+              <ion-icon name="lock-closed-outline"></ion-icon>
+            </div>
+            <div class="field-content">
+              <label for="password">Password</label>
+              <input
+                id="password"
+                [type]="showPassword() ? 'text' : 'password'"
+                name="password"
+                [(ngModel)]="password"
+                (ngModelChange)="clearError()"
+                placeholder="Create a strong password"
+                autocomplete="new-password"
+                required
+              />
+            </div>
+            <button
+              type="button"
+              class="eye-button"
+              (click)="showPassword.set(!showPassword())"
+              [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'">
+              <ion-icon [name]="showPassword() ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+            </button>
+          </div>
+          <span class="field-hint">Use at least 8 characters.</span>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="field-group">
+          <div class="field">
+            <div class="field-icon">
+              <ion-icon name="shield-checkmark-outline"></ion-icon>
+            </div>
+            <div class="field-content">
+              <label for="confirmPassword">Confirm password</label>
+              <input
+                id="confirmPassword"
+                [type]="showConfirmPassword() ? 'text' : 'password'"
+                name="confirmPassword"
+                [(ngModel)]="confirmPassword"
+                (ngModelChange)="clearError()"
+                placeholder="Enter your password again"
+                autocomplete="new-password"
+                required
+              />
+            </div>
+            <button
+              type="button"
+              class="eye-button"
+              (click)="showConfirmPassword.set(!showConfirmPassword())"
+              [attr.aria-label]="showConfirmPassword() ? 'Hide password' : 'Show password'">
+              <ion-icon [name]="showConfirmPassword() ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Terms -->
+        <label class="terms-row">
+          <input
+            type="checkbox"
+            name="termsAccepted"
+            [(ngModel)]="termsAccepted"
+            (ngModelChange)="clearError()"
+          />
+          <span>
+            I agree to the
+            <a href="javascript:void(0)" (click)="openTerms()">Terms &amp; Conditions</a>
+          </span>
+        </label>
+
+        <!-- Error -->
+        <div class="error-message" role="alert" *ngIf="error()">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <span>{{ error() }}</span>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="create-button" [disabled]="isLoading()">
+          <span>{{ isLoading() ? 'Please wait...' : 'Create Account' }}</span>
+          <ion-icon *ngIf="!isLoading()" name="arrow-forward-outline"></ion-icon>
+        </button>
+
+      </form>
+
+      <!-- Login -->
+      <p class="login-footer">
+        Already have an account?
+        <button type="button" (click)="goToLogin()">Sign in</button>
+      </p>
+    </div>
+
+    <!-- Footer -->
+    <div class="secure-note">
+      <ion-icon name="lock-closed-outline"></ion-icon>
+      Your information is kept secure
+    </div>
+
+  </div>
+</ion-content>

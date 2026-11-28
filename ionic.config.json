@@ -1,0 +1,7 @@
+{
+  "name": "clientAuthApp",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

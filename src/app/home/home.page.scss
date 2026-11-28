@@ -1,0 +1,545 @@
+// ===== Tokens (shared with the splash screen & dashboard) =====
+:host {
+  /* Brand */
+  --primary: #134F9E;
+  --primary-dark: #0D3C83;
+  --accent: #F5A21B;
+
+  /* RGB versions for rgba() transparency */
+  --primary-rgb: 19, 79, 158;
+  --primary-dark-rgb: 13, 60, 131;
+  --accent-rgb: 245, 162, 27;
+
+  /* Tints */
+  --primary-soft: #e7eff9;
+  --accent-soft: #fef3e0;
+
+  /* Hero gradient (darkest -> brand blue) */
+  --navy: #0D3C83;
+  --navy-light: #134F9E;
+
+  /* Neutrals (slightly blue-tinted to match the brand) */
+  --ink: #0d2a52;
+  --text: #24385a;
+  --muted: #66778f;
+  --line: #e2e9f3;
+  --field-bg: #f8fafd;
+  --field-line: #dbe3ee;
+  --card: #ffffff;
+  --page-bg: #f4f7fc;
+  --danger: #d92d20;
+
+  --font: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  display: block;
+  font-family: var(--font);
+}
+
+ion-content {
+  --background: var(--page-bg);
+  --overflow: auto;
+  --padding-bottom: env(safe-area-inset-bottom);
+}
+
+// ===== Page shell =====
+.login-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100%;
+  padding-bottom: clamp(20px, 5vw, 36px);
+  box-sizing: border-box;
+  background: var(--page-bg);
+}
+
+.hero {
+  padding: calc(env(safe-area-inset-top) + clamp(28px, 6vh, 48px)) 20px 84px;
+  text-align: center;
+  color: #fff;
+
+  // Clean, subtle gradient: same hue family, no color mixing
+  background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+  border-radius: 0 0 36px 36px;
+
+  h1 {
+    margin: 0;
+    font-size: clamp(24px, 7vw, 28px);
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+
+  p {
+    margin: 6px 0 0;
+    color: #c5d6ee;
+    font-size: 14px;
+  }
+}
+
+.logo-box {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 16px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border-radius: 22px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+
+  img {
+    display: block;
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+  }
+}
+
+// ===== Card =====
+.login-card {
+  position: relative;
+  width: calc(100% - 28px);
+  max-width: 440px;
+  margin: -56px auto 0;
+  padding: clamp(24px, 6vw, 32px) clamp(18px, 5vw, 28px) clamp(22px, 5vw, 28px);
+  box-sizing: border-box;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 18px 44px rgba(var(--primary-dark-rgb), 0.16);
+  animation: card-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  overflow: hidden;
+
+  // Orange accent strip on top of the card
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 56px;
+    height: 4px;
+    transform: translateX(-50%);
+    border-radius: 0 0 6px 6px;
+    background: var(--accent);
+  }
+
+  h2 {
+    margin: 0;
+    text-align: center;
+    color: var(--ink);
+    font-size: clamp(22px, 6vw, 25px);
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.subtitle {
+  margin: 6px 0 24px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+// ===== Input fields =====
+.field {
+  width: 100%;
+  min-height: 64px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  background: var(--field-bg);
+  border: 1.5px solid var(--field-line);
+  border-radius: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+
+  &:hover {
+    border-color: #b6c6dd;
+  }
+
+  &:focus-within {
+    background: var(--card);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.22);
+
+    .field-icon {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .field-content label {
+      color: var(--primary);
+    }
+  }
+}
+
+.field-icon {
+  width: 44px;
+  height: 44px;
+  margin-left: 9px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: var(--primary-soft);
+  border-radius: 12px;
+  color: var(--primary);
+  font-size: 21px;
+  transition: background 0.2s, color 0.2s;
+}
+
+.field-content {
+  flex: 1;
+  min-width: 0;
+  padding: 0 12px;
+
+  label {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    transition: color 0.2s;
+  }
+
+  input {
+    width: 100%;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--ink);
+    font-size: 16px; // prevents iOS zoom on focus
+    font-family: inherit;
+
+    &::placeholder {
+      color: #94a3b8;
+    }
+  }
+}
+
+// ===== Password visibility =====
+.eye-button {
+  width: 42px;
+  height: 42px;
+  margin-right: 8px;
+  padding: 0;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  color: #7d8fa9;
+  font-size: 20px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:hover,
+  &:active {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+}
+
+/* Error Message */
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  width: 100%;
+  padding: 12px 14px;
+  margin-top: 14px;
+
+  background: #fff0f0;
+  border: 1px solid #ffcaca;
+  border-radius: 10px;
+
+  color: #d93025;
+  font-size: 13px;
+  font-weight: 500;
+
+  ion-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+}
+
+/* Disabled Login Button */
+.login-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+// ===== Forgot password =====
+.forgot-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 2px 18px;
+}
+
+.forgot-button {
+  padding: 6px 0;
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:hover {
+    color: var(--primary-dark);
+  }
+}
+
+// ===== Login button =====
+.login-button {
+  width: 100%;
+  min-height: 54px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(var(--primary-rgb), 0.32);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
+
+  ion-icon {
+    font-size: 20px;
+    color: var(--accent);
+    transition: transform 0.2s;
+  }
+
+  &:hover {
+    background: var(--primary-dark);
+
+    ion-icon {
+      transform: translateX(3px);
+    }
+  }
+
+  &:active {
+    transform: scale(0.98);
+    box-shadow: 0 5px 12px rgba(var(--primary-rgb), 0.28);
+  }
+
+  &:disabled {
+    opacity: 0.65;
+    box-shadow: none;
+  }
+}
+
+// ===== Divider =====
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  color: #98a7bb;
+  font-size: 13px;
+  font-weight: 600;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+}
+
+// ===== MPIN button =====
+.mpin-button {
+  width: 100%;
+  min-height: 52px;
+  border: 1.5px solid rgba(var(--accent-rgb), 0.55);
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--primary-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.2s, transform 0.15s;
+
+  ion-icon {
+    font-size: 20px;
+    color: var(--accent);
+  }
+
+  &:hover {
+    background: #fde7c0;
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+// ===== Register link =====
+.register-text {
+  margin: 20px 0 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+
+  button {
+    padding: 4px;
+    border: none;
+    background: transparent;
+    color: var(--primary);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+}
+
+// ===== Keyboard focus =====
+.login-button:focus-visible,
+.mpin-button:focus-visible,
+.forgot-button:focus-visible,
+.eye-button:focus-visible,
+.register-text button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+// ===== Small phones =====
+@media (max-width: 380px) {
+  .login-card {
+    width: calc(100% - 20px);
+    padding: 24px 14px 22px;
+  }
+
+  .field {
+    min-height: 58px;
+  }
+
+  .field-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 19px;
+  }
+}
+
+// ===== Short screens / landscape =====
+@media (max-height: 750px) {
+  .hero {
+    padding-top: calc(env(safe-area-inset-top) + 20px);
+    padding-bottom: 72px;
+  }
+
+  .logo-box {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 10px;
+    border-radius: 18px;
+
+    img {
+      width: 52px;
+      height: 52px;
+    }
+  }
+
+  .login-card {
+    margin-top: -48px;
+  }
+
+  .subtitle {
+    margin-bottom: 16px;
+  }
+
+  .field {
+    min-height: 58px;
+    margin-bottom: 10px;
+  }
+
+  .forgot-row {
+    margin-bottom: 12px;
+  }
+
+  .divider {
+    margin: 14px 0;
+  }
+
+  .register-text {
+    margin-top: 12px;
+  }
+}
+
+// ===== Accessibility =====
+@media (prefers-reduced-motion: reduce) {
+  .login-card {
+    animation: none;
+  }
+
+  * {
+    transition: none !important;
+  }
+}
+
+// ===== Dark mode =====
+@media (prefers-color-scheme: dark) {
+  :host {
+    // Lighter blues so links/labels stay readable on dark surfaces
+    --primary: #4f8fe3;
+    --primary-dark: #2f6fc4;
+    --primary-rgb: 79, 143, 227;
+
+    --primary-soft: #13264a;
+    --accent-soft: #2b2110;
+
+    --ink: #f1f5fb;
+    --text: #c7d3e6;
+    --muted: #93a3bb;
+    --line: #243553;
+    --field-bg: #11203a;
+    --field-line: #243553;
+    --card: #0f1c33;
+    --page-bg: #081327;
+  }
+
+  .login-card {
+    border-color: #1d2f4f;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  .mpin-button {
+    border-color: rgba(var(--accent-rgb), 0.45);
+    color: #ffd48a;
+
+    &:hover {
+      background: #3a2c13;
+    }
+  }
+
+  .error-message {
+    border-color: #5b2420;
+    background: #2a1514;
+  }
+}

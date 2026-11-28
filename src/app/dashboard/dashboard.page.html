@@ -1,0 +1,297 @@
+
+<ion-content [fullscreen]="true" class="dashboard-content">
+
+  <div class="app-layout">
+
+    <div class="scrim" *ngIf="menuOpen"
+         (click)="menuOpen = false"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" [class.mobile-open]="menuOpen">
+
+      <div class="brand">
+        <img src="assets/resources/splash-logo.jpeg"
+             alt="Janta Global Group">
+        <div class="brand-name">
+          <strong>Janta Global</strong>
+          <span>GROUP</span>
+        </div>
+      </div>
+
+      <p class="menu-heading">MENU</p>
+
+      <nav>
+        <button *ngFor="let item of menu"
+          class="nav-item"
+          [class.active]="activeSection === item.label"
+          (click)="setSection(item.label, item.route)">
+          <ion-icon [name]="item.icon"></ion-icon>
+          <span>{{ item.label }}</span>
+        </button>
+      </nav>
+
+      <button class="logout" (click)="logout()">
+        <ion-icon name="log-out-outline"></ion-icon>
+        Logout
+      </button>
+    </aside>
+
+    <!-- Main -->
+    <main class="main-area">
+
+      <header class="topbar">
+
+        <button class="menu-toggle"
+          (click)="menuOpen = !menuOpen">
+          <ion-icon name="menu-outline"></ion-icon>
+        </button>
+
+        <div class="welcome">
+          <span class="greeting">YOUR DASHBOARD</span>
+          <h1>Welcome back! 👋</h1>
+          <p>{{ member.email }}</p>
+        </div>
+
+        <div class="header-actions">
+          <button class="bell">
+            <ion-icon name="notifications-outline"></ion-icon>
+            <i class="dot" *ngIf="hasNotifications"></i>
+          </button>
+
+          <div class="avatar">{{ initials }}</div>
+        </div>
+
+      </header>
+
+      <section class="page-body">
+
+        <!-- Wallet Hero -->
+        <div class="wallet-hero">
+
+          <div class="wallet-top">
+            <div>
+              <span>MY AVAILABLE BALANCE</span>
+              <h2>{{ wallet.available | currency:'INR' }}</h2>
+            </div>
+
+            <div class="wallet-symbol">
+              <ion-icon name="wallet-outline"></ion-icon>
+            </div>
+          </div>
+
+          <div class="wallet-bottom">
+            <div>
+              <span>Commission Wallet</span>
+              <strong>{{ wallet.commission | currency:'INR' }}</strong>
+            </div>
+
+            <div>
+              <span>Personal Credits</span>
+              <strong>{{ wallet.credits | currency:'INR' }}</strong>
+            </div>
+          </div>
+
+          <div class="wallet-decoration"></div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="section-heading">
+          <div>
+            <h2>Overview</h2>
+            <p>Your financial summary</p>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+
+          <article class="kpi">
+            <div class="kpi-icon green">
+              <ion-icon name="wallet-outline"></ion-icon>
+            </div>
+            <span>Available Wallet</span>
+            <strong>{{ wallet.available | currency:'INR' }}</strong>
+          </article>
+
+          <article class="kpi">
+            <div class="kpi-icon blue">
+              <ion-icon name="trending-up-outline"></ion-icon>
+            </div>
+            <span>Commission Wallet</span>
+            <strong>{{ wallet.commission | currency:'INR' }}</strong>
+          </article>
+
+          <article class="kpi">
+            <div class="kpi-icon purple">
+              <ion-icon name="people-outline"></ion-icon>
+            </div>
+            <span>Team Members</span>
+            <strong>{{ team.direct.length + team.indirect.length }}</strong>
+            <small>{{ team.direct.length }} Direct · {{ team.indirect.length }} Indirect</small>
+          </article>
+
+          <article class="kpi">
+            <div class="kpi-icon orange">
+              <ion-icon name="cash-outline"></ion-icon>
+            </div>
+            <span>Total Debits</span>
+            <strong>{{ wallet.debits | currency:'INR' }}</strong>
+          </article>
+
+        </div>
+
+        <!-- Team -->
+        <div class="section-heading">
+          <div>
+            <h2>My Team</h2>
+            <p>Your network at a glance</p>
+          </div>
+
+          <a class="link" (click)="setSection('Team Overview')">
+            View all
+            <ion-icon name="arrow-forward-outline"></ion-icon>
+          </a>
+        </div>
+
+        <div class="team-card">
+
+          <div class="team-summary">
+
+            <div class="team-count direct">
+              <div class="team-icon">
+                <ion-icon name="person-outline"></ion-icon>
+              </div>
+              <div>
+                <strong>{{ team.direct.length }}</strong>
+                <span>Direct Members</span>
+              </div>
+            </div>
+
+            <div class="team-count indirect">
+              <div class="team-icon">
+                <ion-icon name="people-outline"></ion-icon>
+              </div>
+              <div>
+                <strong>{{ team.indirect.length }}</strong>
+                <span>Indirect Members</span>
+              </div>
+            </div>
+
+          </div>
+
+          <h3>Direct Members</h3>
+
+          <div class="member-list">
+            <div *ngFor="let m of team.direct" class="member-row">
+
+              <div class="m-avatar">{{ m.name.charAt(0) }}</div>
+
+              <div class="m-main">
+                <strong>{{ m.name }}</strong>
+                <span>{{ m.father }}</span>
+              </div>
+
+              <div class="m-side">
+                <span class="level">Level {{ m.level }}</span>
+                <small>{{ m.phone }}</small>
+              </div>
+
+            </div>
+          </div>
+
+          <h3>Indirect Members</h3>
+
+          <div class="member-list">
+            <div *ngFor="let m of team.indirect" class="member-row">
+
+              <div class="m-avatar">{{ m.name.charAt(0) }}</div>
+
+              <div class="m-main">
+                <strong>{{ m.name }}</strong>
+                <span>{{ m.father }}</span>
+              </div>
+
+              <div class="m-side">
+                <span class="level">Level {{ m.level }}</span>
+                <small>{{ m.phone }}</small>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Personal Transactions -->
+        <div class="section-heading">
+          <div>
+            <h2>Recent Transactions</h2>
+            <p>Your latest wallet activity</p>
+          </div>
+        </div>
+
+        <div class="transaction-card">
+
+          <div *ngFor="let t of walletTxns" class="txn-row">
+
+            <div class="t-icon">
+              <ion-icon name="arrow-down-outline"></ion-icon>
+            </div>
+
+            <div class="t-main">
+              <strong>{{ t.member }}</strong>
+              <span>{{ t.remarks }}</span>
+              <small>{{ t.date }} · ID {{ t.memberId }}</small>
+            </div>
+
+            <div class="t-amount">
+              +{{ t.amount | currency:'INR' }}
+            </div>
+
+          </div>
+
+          <p class="foot-note">
+            Showing the latest 10 transactions.
+          </p>
+
+        </div>
+
+        <!-- Commission -->
+        <div class="section-heading">
+          <div>
+            <h2>Commission History</h2>
+            <p>Your earned team commissions</p>
+          </div>
+        </div>
+
+        <div class="transaction-card">
+
+          <div *ngFor="let c of commissionTxns" class="txn-row">
+
+            <div class="t-icon commission-icon">
+              {{ c.percent | number:'1.0-0' }}%
+            </div>
+
+            <div class="t-main">
+              <strong>Commission {{ c.percent | number:'1.2-2' }}%</strong>
+              <small>{{ c.date }}</small>
+            </div>
+
+            <div class="t-amount">
+              +{{ c.amount | currency:'INR' }}
+            </div>
+
+          </div>
+
+          <p class="foot-note">
+            Showing the latest 10 transactions.
+          </p>
+
+        </div>
+
+        <footer class="page-foot">
+          © 2026 Janta Global Group. All rights reserved.
+        </footer>
+
+      </section>
+    </main>
+  </div>
+</ion-content>

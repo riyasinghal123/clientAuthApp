@@ -1,0 +1,335 @@
+// ===== Tokens (same palette as splash / login / home) =====
+:host {
+  --brand: #134f9e;
+  --brand-dark: #0d3c83;
+
+  --primary: #134f9e;
+  --primary-dark: #0d3c83;
+  --primary-soft: #e7eff9;
+
+  --accent: #f5a21b;
+  --accent-soft: #fef3e0;
+  --accent-deep: #9a5b00;
+
+  --primary-rgb: 19, 79, 158;
+  --primary-dark-rgb: 13, 60, 131;
+  --accent-rgb: 245, 162, 27;
+
+  --on-primary: #ffffff;
+  --on-accent: #0d3c83;
+
+  --danger: #e5384a;
+  --danger-soft: rgba(255, 67, 85, 0.12);
+
+  --ink: #0d2a52;
+  --text: #24385a;
+  --muted: #66778f;
+  --line: #e2e9f3;
+  --surface: #f6f8fc;
+  --card: #ffffff;
+}
+
+ion-content {
+  --background: #f4f7fc;
+  --overflow: auto;
+}
+
+button {
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+ion-icon {
+  flex-shrink: 0;
+}
+
+// ===== Page =====
+.profile-page {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(420px 320px at 100% 0%, rgba(var(--primary-rgb), 0.12), transparent 70%),
+    radial-gradient(360px 300px at 0% 100%, rgba(var(--primary-rgb), 0.07), transparent 70%),
+    #f4f7fc;
+}
+
+// ===== Top bar =====
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(env(safe-area-inset-top) + 14px) clamp(16px, 5vw, 24px) 8px;
+  color: var(--ink);
+}
+
+.page-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 6px 16px rgba(var(--primary-dark-rgb), 0.07);
+
+  ion-icon {
+    display: block;
+    font-size: 24px;
+    color: var(--ink);
+  }
+
+  &:active {
+    background: var(--accent-soft);
+
+    ion-icon {
+      color: var(--accent-deep);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+// ===== Sheet =====
+.sheet {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 560px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 12px clamp(14px, 4.5vw, 22px) calc(env(safe-area-inset-bottom) + 24px);
+  box-sizing: border-box;
+}
+
+// ===== Hero =====
+.hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 4.5vw, 20px);
+  padding: clamp(18px, 5vw, 24px);
+  border-radius: 26px;
+  background: linear-gradient(135deg, var(--brand), var(--brand-dark));
+  color: var(--on-primary);
+  box-shadow: 0 16px 34px rgba(var(--primary-dark-rgb), 0.28);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    pointer-events: none;
+  }
+
+  &::before {
+    top: -70px;
+    right: -50px;
+    width: 190px;
+    height: 190px;
+  }
+
+  &::after {
+    bottom: -90px;
+    right: 30px;
+    width: 160px;
+    height: 160px;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: clamp(88px, 27vw, 108px);
+    height: clamp(88px, 27vw, 108px);
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+    border: 3px solid rgba(255, 255, 255, 0.9);
+    font-size: clamp(30px, 9vw, 38px);
+    font-weight: 800;
+    letter-spacing: 1px;
+    user-select: none;
+  }
+
+  .info {
+    min-width: 0;
+
+    h2 {
+      margin: 0;
+      font-size: clamp(20px, 6vw, 24px);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.4px;
+    }
+
+    p {
+      margin: 4px 0 14px;
+      overflow: hidden;
+      font-size: 13px;
+      opacity: 0.8;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}
+
+// Orange action button with dark blue text
+.go-button {
+  height: 42px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 6px 14px rgba(var(--accent-rgb), 0.35);
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+}
+
+// ===== Menu =====
+.menu-group {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+}
+
+.menu-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 60px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 15.5px;
+  font-weight: 600;
+  text-align: left;
+
+  & + .menu-row {
+    border-top: 1.5px solid var(--line);
+  }
+
+  .row-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: var(--primary-soft);
+    color: var(--primary);
+
+    ion-icon {
+      font-size: 22px;
+    }
+  }
+
+  .row-label {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .chev {
+    font-size: 18px;
+    color: var(--muted);
+  }
+
+  &:active {
+    background: var(--surface);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+  }
+
+  &.danger {
+    color: var(--danger);
+
+    .row-icon {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+  }
+}
+
+// ===== Small phones =====
+@media (max-width: 360px) {
+  .hero {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+// ===== Dark mode =====
+@media (prefers-color-scheme: dark) {
+  :host {
+    --primary: #4f8fe3;
+    --primary-dark: #7fb0f5;
+    --primary-soft: #13264a;
+    --accent-soft: #2b2110;
+    --accent-deep: #ffd48a;
+
+    --danger: #ff9aa4;
+
+    --ink: #f1f5fb;
+    --text: #c7d3e6;
+    --muted: #93a3bb;
+    --line: #243553;
+    --surface: #11203a;
+    --card: #0f1c33;
+  }
+
+  ion-content {
+    --background: #081327;
+  }
+
+  .profile-page {
+    background:
+      radial-gradient(420px 320px at 100% 0%, rgba(var(--primary-rgb), 0.3), transparent 70%),
+      #081327;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .go-button:active {
+    transform: none;
+  }
+}

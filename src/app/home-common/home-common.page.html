@@ -1,0 +1,178 @@
+<ion-content [fullscreen]="true">
+  <div class="home-page">
+    <!-- Top bar -->
+    <header class="top-bar">
+      <div class="top-left">
+        <button
+          type="button"
+          class="menu-button"
+          (click)="toggleMenu()"
+          aria-label="Open menu"
+        >
+          <ion-icon name="menu-outline"></ion-icon>
+        </button>
+        <div class="brand">
+          <span class="brand-name">Suraksha Saathi</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- White sheet -->
+    <section class="sheet">
+      <!-- Hero -->
+      <div class="hero">
+        <span class="role-badge">
+          <ion-icon name="ribbon-outline"></ion-icon>
+          {{ config.badge }}
+        </span>
+        <h1>{{ config.title }}</h1>
+        <p>{{ config.subtitle }}</p>
+        <button
+          type="button"
+          class="dashboard-button"
+          (click)="openDashboard()"
+          aria-label="Open my dashboard"
+        >
+          <ion-icon name="speedometer-outline"></ion-icon>
+          <span>Track your Dashboard</span>
+        </button>
+      </div>
+
+      <!-- Search -->
+      <form class="search-bar" (ngSubmit)="search()">
+        <ion-icon name="search-outline" class="search-icon"></ion-icon>
+        <input
+          type="search"
+          name="query"
+          [(ngModel)]="query"
+          [placeholder]="config.searchPlaceholder"
+          autocomplete="off"
+        />
+        <button type="submit" class="go-button">Go</button>
+      </form>
+
+      <!-- Quick card -->
+      <div class="quick-card" (click)="openDashboard()">
+        <div class="quick-icon">
+          <ion-icon [name]="config.quick.icon"></ion-icon>
+        </div>
+        <div class="quick-text">
+          <h3>{{ config.quick.title }}</h3>
+          <p>{{ config.quick.text }}</p>
+        </div>
+        <!-- <button
+          type="button"
+          class="quick-button"
+          (click)="go(config.quick.route)"
+        >
+          {{ config.quick.button }}
+        </button> -->
+      </div>
+
+      <!-- Services -->
+      <h2 class="section-label">SERVICES</h2>
+      <div class="services">
+        <button
+          type="button"
+          class="service"
+          *ngFor="let item of config.services"
+          (click)="go(item.route)"
+        >
+          <span class="service-icon"
+            ><ion-icon [name]="item.icon"></ion-icon
+          ></span>
+          <span class="service-label">{{ item.label }}</span>
+        </button>
+      </div>
+
+      <!-- Ads carousel -->
+      <section class="ads">
+        <div
+          class="ads-track"
+          #adsTrack
+          (scroll)="onAdsScroll()"
+          (touchstart)="pauseAds()"
+          (touchend)="resumeAds()"
+          (mouseenter)="pauseAds()"
+          (mouseleave)="resumeAds()"
+        >
+          <article
+            class="ad"
+            *ngFor="let ad of config.banners"
+            [ngClass]="'tone-' + ad.tone"
+            (click)="go(ad.route)"
+          >
+            <div class="ad-text">
+              <span class="ad-tag">{{ ad.tag }}</span>
+              <h3>{{ ad.title }}</h3>
+              <p>{{ ad.text }}</p>
+              <span class="ad-cta">
+                {{ ad.cta }}
+                <ion-icon name="arrow-forward"></ion-icon>
+              </span>
+            </div>
+            <ion-icon [name]="ad.icon" class="ad-art"></ion-icon>
+          </article>
+        </div>
+
+        <div class="dots" role="tablist">
+          <button
+            type="button"
+            *ngFor="let ad of config.banners; let i = index"
+            [class.active]="i === activeAd"
+            (click)="goToAd(i)"
+            [attr.aria-label]="'Go to slide ' + (i + 1)"
+          ></button>
+        </div>
+      </section>
+
+      <!-- Stats -->
+      <div class="stats">
+        <div class="stat" *ngFor="let s of config.stats">
+          <strong>{{ s.value }}</strong>
+          <span>{{ s.label }}</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</ion-content>
+
+<!-- Drawer navigation (kept outside ion-content so it overlays everything) -->
+<div class="scrim" [class.show]="menuOpen" (click)="closeMenu()"></div>
+
+<aside class="drawer" [class.open]="menuOpen" [attr.aria-hidden]="!menuOpen">
+  <div class="drawer-head">
+    <div class="drawer-brand">
+      <strong>Suraksha Saathi</strong>
+      <!-- <span>{{ config.badge }}</span> -->
+    </div>
+    <button
+      type="button"
+      class="drawer-close"
+      (click)="closeMenu()"
+      aria-label="Close menu"
+    >
+      <ion-icon name="close-outline"></ion-icon>
+    </button>
+  </div>
+
+  <p class="drawer-heading">MAIN MENU</p>
+
+  <nav class="drawer-nav">
+    <button
+      type="button"
+      class="drawer-item"
+      *ngFor="let item of drawerItems"
+      [class.active]="isActive(item.route)"
+      (click)="onDrawerNav(item.route)"
+    >
+      <ion-icon [name]="item.icon"></ion-icon>
+      <span>{{ item.label }}</span>
+    </button>
+  </nav>
+
+  <button type="button" class="drawer-logout" (click)="logout()">
+    <ion-icon name="log-out-outline"></ion-icon>
+    <span>Logout</span>
+  </button>
+</aside>
