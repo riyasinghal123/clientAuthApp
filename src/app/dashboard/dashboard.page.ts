@@ -1,16 +1,17 @@
-
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   IonContent,
   IonIcon,
-  AlertController
+  AlertController,
 } from '@ionic/angular';
 
 import { addIcons } from 'ionicons';
 import { Router } from '@angular/router';
 
 import { AuthService } from '../services/auth.service';
+import { APP_MENU_ITEMS, MenuItem, confirmAndLogout } from '../shared/app-menu';
+import { BottomNavComponent } from '../shared/bottom-nav/bottom-nav.component';
 
 import {
   homeOutline,
@@ -31,6 +32,10 @@ import {
   arrowDownOutline,
   arrowForwardOutline,
   personOutline,
+  cartOutline,
+  statsChartOutline,
+  downloadOutline,
+  arrowBackOutline,
 } from 'ionicons/icons';
 
 interface Member {
@@ -38,7 +43,25 @@ interface Member {
   name: string;
   father: string;
   phone: string;
+  email: string;
   level: number;
+}
+
+interface WalletTransaction {
+  member: string;
+  memberId: number | string;
+  remarks: string;
+  type: string;
+  date: string;
+  amount: number;
+}
+
+interface CommissionTransaction {
+  percent: number;
+  amount: number;
+  date: string;
+  level: number | null;
+  name: string;
 }
 
 @Component({
@@ -46,104 +69,55 @@ interface Member {
   templateUrl: './dashboard.page.html',
   styleUrls: ['./dashboard.page.scss'],
   standalone: true,
-  imports: [
-    CommonModule,
-    IonContent,
-    IonIcon
-  ],
+  imports: [CommonModule, IonContent, IonIcon, BottomNavComponent],
 })
-export class DashboardPage {
-
+export class DashboardPage implements OnInit {
   menuOpen = false;
   activeSection = 'Dashboard';
+  teamTab: 'direct' | 'indirect' = 'direct';
   hasNotifications = true;
+  isLoading = false;
+  errorMessage = '';
 
-  // Sidebar menu
-  menu = [
-    { label: 'Home', icon: 'home-outline', route: '/home-common' },
-    { label: 'Dashboard', icon: 'home-outline' },
-    { label: 'Buy QR', icon: 'qr-code-outline' },
-    { label: 'Transfer Commission', icon: 'swap-horizontal-outline' },
-    { label: 'Downline QR Buy History', icon: 'receipt-outline' },
-    { label: 'Change Password', icon: 'settings-outline' },
-  ];
+  menu: MenuItem[] = APP_MENU_ITEMS;
 
-  // Member information
   member = {
-    email: 'bansalsunnyp@gmail.com',
-    firstName: 'Sunny',
-    lastName: 'Bansal',
+    email: '',
+    firstName: '',
+    lastName: '',
+    role: 'Member',
   };
 
-  // Wallet information
   wallet = {
-    available: 1135,
-    commission: 135,
-    credits: 1000,
+    available: 0,
+    commission: 0,
+    credits: 0,
     debits: 0,
-    directTeam: 226,
-    indirectTeam: 1601,
-    personalTxnCount: 1,
+    directTeam: 0,
+    indirectTeam: 0,
+    directTeamWallet: 0,
+    indirectTeamWallet: 0,
+    totalWallet: 0,
+    personalTxnCount: 0,
   };
 
-  // Team information
   team: {
     direct: Member[];
     indirect: Member[];
   } = {
-    direct: [
-      {
-        id: 10002,
-        name: 'First Last',
-        father: 'Father',
-        phone: '1234567890',
-        level: 1,
-      },
-    ],
-
-    indirect: [
-      {
-        id: 10003,
-        name: 'Gurbachan Lal',
-        father: 'Rajeev',
-        phone: '7894561230',
-        level: 2,
-      },
-      {
-        id: 10004,
-        name: 'Jitendar Kumar',
-        father: 'Father',
-        phone: '1234567890',
-        level: 3,
-      },
-    ],
+    direct: [],
+    indirect: [],
   };
 
-  // Wallet transactions
-  walletTxns = [
-    {
-      member: 'Sunny Bansal',
-      memberId: 10001,
-      remarks: 'Credit from Head Office',
-      date: '26-10-2026 01:53 PM',
-      amount: 1000,
-    },
-  ];
-
-  // Commission transactions
-  commissionTxns = [
-    { percent: 3, amount: 9, date: '27-10-2026 07:28 AM' },
-    { percent: 5, amount: 15, date: '27-10-2026 07:28 AM' },
-    { percent: 7, amount: 21, date: '27-10-2026 07:28 AM' },
-    { percent: 30, amount: 90, date: '27-10-2026 07:28 AM' },
-  ];
+  walletTxns: WalletTransaction[] = [];
+  commissionTxns: CommissionTransaction[] = [];
 
   constructor(
     private router: Router,
     private alertController: AlertController,
-    private authService: AuthService
+    private authService: AuthService,
+    private cdr: ChangeDetectorRef,
   ) {
-
     addIcons({
       homeOutline,
       qrCodeOutline,
@@ -163,84 +137,183 @@ export class DashboardPage {
       arrowDownOutline,
       arrowForwardOutline,
       personOutline,
+      cartOutline,
+      statsChartOutline,
+      downloadOutline,
+      arrowBackOutline,
     });
-
   }
 
-  // Profile initials
-  get initials(): string {
-    return (
-      (
-        (this.member.firstName?.[0] ?? '') +
-        (this.member.lastName?.[0] ?? '')
-      ).toUpperCase() || 'M'
+  ngOnInit(): void {
+    this.loadSessionDetails();
+    this.fetchDirectIndirectMembers();
+  }
+
+  private loadSessionDetails(): void {
+    const session = this.authService.getUserSession();
+    this.member = {
+      email: session.username ?? '',
+      firstName: '',
+      lastName: '',
+      role: session.role ?? 'Member',
+    };
+  }
+
+  private fetchDirectIndirectMembers(): void {
+    const memberId = this.authService.getMemberId();
+    if (!memberId) {
+      return;
+    }
+
+    this.isLoading = true;
+    this.errorMessage = '';
+
+    this.authService.getDirectIndirectMembers(memberId).subscribe({
+      next: (response: any) => {
+        this.isLoading = false;
+        this.applyDashboardResponse(response, memberId);
+        this.cdr.detectChanges();
+      },
+      error: (err: any) => {
+        console.error('JGGGetDirectIndirectMembers error:', err);
+        this.isLoading = false;
+        this.errorMessage = 'Unable to load dashboard data.';
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  private applyDashboardResponse(response: any, currentMemberId: string): void {
+    if (!response) {
+      return;
+    }
+
+    const directList = Array.isArray(response.directMembers)
+      ? response.directMembers
+      : [];
+    const indirectList = Array.isArray(response.indirectMembers)
+      ? response.indirectMembers
+      : [];
+    const walletTxnList = Array.isArray(response.walletTransactions)
+      ? response.walletTransactions
+      : [];
+    const commissionTxnList = Array.isArray(response.commissionTransactions)
+      ? response.commissionTransactions
+      : [];
+
+    this.team = {
+      direct: directList.map((m: any) => this.mapMember(m, 1)),
+      indirect: indirectList.map((m: any) => this.mapMember(m, 2)),
+    };
+
+    const summary = response.walletSummary ?? {};
+    const txnSummary = response.transactionSummary ?? {};
+    const commissionSummary =
+      response.commisionTransaction ?? response.commissionTransaction ?? {};
+
+    this.wallet = {
+      available: Number(summary.ownWalletAmount ?? 0),
+      commission: Number(
+        commissionSummary.totalCommision ?? commissionSummary.totalCommission ?? 0,
+      ),
+      credits: Number(txnSummary.totalCredit ?? 0),
+      debits: Number(txnSummary.totalDebit ?? 0),
+      directTeam: Number(summary.totalDirectMembers ?? this.team.direct.length),
+      indirectTeam: Number(
+        summary.totalIndirectMembers ?? this.team.indirect.length,
+      ),
+      directTeamWallet: Number(summary.directMembersWalletAmount ?? 0),
+      indirectTeamWallet: Number(summary.indirectMembersWalletAmount ?? 0),
+      totalWallet: Number(summary.totalWalletAmount ?? 0),
+      personalTxnCount: Number(
+        txnSummary.totalTransactions ?? walletTxnList.length,
+      ),
+    };
+
+    this.walletTxns = walletTxnList.slice(0, 10).map((t: any) => ({
+      member: `${t.firstName ?? ''} ${t.lastName ?? ''}`.trim() || 'Member',
+      memberId: t.memberId ?? t.customerID ?? '',
+      remarks: t.remarks ?? '',
+      type: t.transactionType ?? 'Credit',
+      date: t.transactionDate ?? '',
+      amount: Number(t.amount ?? 0),
+    }));
+
+    const ownTxn = walletTxnList.find(
+      (t: any) => String(t.memberId ?? '') === String(currentMemberId),
     );
+    if (ownTxn && (ownTxn.firstName || ownTxn.lastName)) {
+      this.member = {
+        ...this.member,
+        firstName: ownTxn.firstName ?? '',
+        lastName: ownTxn.lastName ?? '',
+      };
+    }
+
+    this.commissionTxns = commissionTxnList.slice(0, 10).map((c: any) => ({
+      percent: Number(
+        c.commissionPercent ?? c.commissionPercentage ?? c.percent ?? 0,
+      ),
+      amount: Number(c.commissionAmount ?? c.amount ?? 0),
+      date: c.transactionDate ?? c.date ?? '',
+      level: c.memberLevel ?? c.level ?? null,
+      name:
+        c.memberName ??
+        c.name ??
+        (`${c.firstName ?? ''} ${c.lastName ?? ''}`.trim() || ''),
+    }));
   }
 
-  // Menu navigation
-  setSection(section: string, route?: string): void {
+  private mapMember(m: any, defaultLevel: number): Member {
+    return {
+      id: Number(m.customerID ?? m.memberId ?? m.id ?? 0),
+      name: `${m.firstName ?? ''} ${m.lastName ?? ''}`.trim() || 'Member',
+      father: m.fatherName ?? '',
+      phone: m.phoneNumber ?? '',
+      email: m.emailID ?? '',
+      level: Number(m.memberLevel ?? defaultLevel),
+    };
+  }
 
+  get initials(): string {
+    const nameInitials = (
+      (this.member.firstName?.[0] ?? '') +
+      (this.member.lastName?.[0] ?? '')
+    ).toUpperCase();
+
+    if (nameInitials) {
+      return nameInitials;
+    }
+
+    return (this.member.email?.[0] ?? 'M').toUpperCase();
+  }
+
+  goBack(): void {
+    this.router.navigateByUrl('/home-common');
+  }
+
+  goTo(route: string): void {
+    this.router.navigateByUrl(route);
+  }
+
+  setSection(section: string, route?: string): void {
     this.activeSection = section;
     this.menuOpen = false;
-
-    if (route) {
+    if (route && route !== this.router.url) {
       this.router.navigateByUrl(route);
     }
   }
 
-  // Toggle menu
   toggleMenu(): void {
     this.menuOpen = !this.menuOpen;
   }
 
-  // Close menu
   closeMenu(): void {
     this.menuOpen = false;
   }
 
-  // Logout
   async logout(): Promise<void> {
-
     this.menuOpen = false;
-
-    const alert = await this.alertController.create({
-
-      header: 'Confirm Logout',
-
-      message: 'Are you sure you want to logout from Janta Global Group?',
-
-      backdropDismiss: false,
-
-      buttons: [
-        {
-          text: 'Cancel',
-          role: 'cancel',
-        },
-        {
-          text: 'Logout',
-          role: 'confirm',
-          cssClass: 'danger',
-        },
-      ],
-
-    });
-
-    await alert.present();
-
-    const { role } = await alert.onDidDismiss();
-
-    if (role !== 'confirm') {
-      return;
-    }
-
-    // Clear login session
-    this.authService.logout();
-
-    // Navigate to login
-    await this.router.navigateByUrl('/home', {
-      replaceUrl: true,
-    });
-
+    await confirmAndLogout(this.alertController, this.authService, this.router);
   }
-
 }

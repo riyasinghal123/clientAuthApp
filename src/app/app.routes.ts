@@ -53,5 +53,34 @@ export const routes: Routes = [
     path: 'profile',
     loadComponent: () => import('./profile/profile.page').then( m => m.ProfilePage)
   },
+  {
+    path: 'my-qr-codes',
+    loadComponent: () => import('./my-qr-codes/my-qr-codes.page').then( m => m.MyQrCodesPage)
+  },
+  {
+    path: 'buy-qr',
+    loadComponent: () => import('./buy-qr/buy-qr.page').then( m => m.BuyQrPage)
+  },
+  {
+    path: 'commission-wallet',
+    loadComponent: () => import('./commission-wallet/commission-wallet.page').then( m => m.CommissionWalletPage)
+  },
+  {
+    path: 'downline-purchases',
+    loadComponent: () => import('./downline-purchases/downline-purchases.page').then( m => m.DownlinePurchasesPage)
+  },
+  {
+    path: 'member-business',
+    loadComponent: () => import('./member-business/member-business.page').then( m => m.MemberBusinessPage)
+  },
+  {
+    path: 'qr-delivery',
+    loadComponent: () => import('./qr-delivery/qr-delivery.page').then( m => m.QrDeliveryPage)
+  },
+  {
+    path: 'cash-request',
+    loadComponent: () => import('./cash-request/cash-request.page').then( m => m.CashRequestPage)
+  },
+ 
 
 ];

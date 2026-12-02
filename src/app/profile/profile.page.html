@@ -1,12 +1,12 @@
 <ion-content [fullscreen]="true">
   <div class="profile-page">
-    <!-- Top bar -->
+    <!-- Native App Header -->
     <header class="top-bar">
       <button class="icon-button" type="button" aria-label="Back" (click)="goBack()">
         <ion-icon [icon]="icons.back"></ion-icon>
       </button>
-      <h1 class="page-title">My Profile</h1>
-      <button class="icon-button" type="button" aria-label="Settings" (click)="openSettings()">
+      <h1 class="page-title">Account &amp; Services</h1>
+      <button class="icon-button" type="button" aria-label="Dashboard" (click)="openSettings()">
         <ion-icon [icon]="icons.settings"></ion-icon>
       </button>
     </header>
@@ -17,9 +17,13 @@
         <div class="avatar" aria-hidden="true">{{ initials }}</div>
 
         <div class="info">
+          <div class="role-row">
+            <span class="role-pill">{{ role }}</span>
+            <span class="id-pill" *ngIf="memberId">ID #{{ memberId }}</span>
+          </div>
           <h2>{{ displayName }}</h2>
           <p>{{ email }}</p>
-          <button class="go-button" type="button" (click)="editProfile()">Edit Profile</button>
+          <button class="go-button" type="button" (click)="editProfile()">View Wallet</button>
         </div>
       </section>
 
@@ -27,7 +31,10 @@
       <nav class="menu-group" *ngFor="let group of groups">
         <button class="menu-row" type="button" *ngFor="let item of group" (click)="onMenuTap(item)">
           <span class="row-icon"><ion-icon [icon]="item.icon"></ion-icon></span>
-          <span class="row-label">{{ item.label }}</span>
+          <span class="row-text">
+            <span class="row-label">{{ item.label }}</span>
+            <small class="row-sub" *ngIf="item.subtitle">{{ item.subtitle }}</small>
+          </span>
           <ion-icon class="chev" [icon]="icons.chevron"></ion-icon>
         </button>
       </nav>
@@ -35,10 +42,15 @@
       <nav class="menu-group">
         <button class="menu-row danger" type="button" (click)="logout()">
           <span class="row-icon"><ion-icon [icon]="icons.logout"></ion-icon></span>
-          <span class="row-label">Log out</span>
+          <span class="row-text">
+            <span class="row-label">Log out</span>
+            <small class="row-sub">Sign out of your account</small>
+          </span>
           <ion-icon class="chev" [icon]="icons.chevron"></ion-icon>
         </button>
       </nav>
     </div>
   </div>
 </ion-content>
+
+<app-bottom-nav active="profile"></app-bottom-nav>

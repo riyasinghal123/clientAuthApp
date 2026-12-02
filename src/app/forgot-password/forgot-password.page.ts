@@ -5,12 +5,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 
 import {
   IonContent,
-  IonHeader,
-  IonToolbar,
-  IonTitle,
   IonIcon
-}
- from '@ionic/angular';
+} from '@ionic/angular';
 
 import { addIcons } from 'ionicons';
 
@@ -33,9 +29,6 @@ type Step = 'email' | 'code' | 'reset' | 'done';
   standalone: true,
   imports: [
     IonContent,
-    IonHeader,
-    IonToolbar,
-    IonTitle,
     IonIcon,
     FormsModule
   ]
@@ -94,9 +87,7 @@ export class ForgotPasswordPage {
   }
 
   toLogin() {
-    this.router.navigate(['/login'], {
-      queryParams: { role: this.role }
-    });
+    this.router.navigateByUrl('/home');
   }
 
   sendCode() {

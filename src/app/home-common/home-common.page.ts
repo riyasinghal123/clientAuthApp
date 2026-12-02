@@ -1,16 +1,14 @@
-
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
-import { AlertController } from '@ionic/angular';
-import { IonContent, IonIcon } from '@ionic/angular';
+import { AlertController, IonContent, IonIcon } from '@ionic/angular';
 
 import { addIcons } from 'ionicons';
 
 import {
-  menuOutline,
+  appsOutline,
   closeOutline,
   ribbonOutline,
   speedometerOutline,
@@ -30,37 +28,23 @@ import {
   logOutOutline,
   chevronForwardOutline,
   notificationsOutline,
-  personCircleOutline,
-  helpCircleOutline,
-  checkmarkCircleOutline,
-  timeOutline,
-  trendingUpOutline,
-  cardOutline,
-  callOutline,
-  megaphoneOutline,
-  giftOutline,
-  starOutline,
-  informationCircleOutline,
-  chevronBackOutline,
-  chevronDownOutline,
-  chevronUpOutline,
-  addOutline,
-  eyeOutline,
-  documentTextOutline,
-  notificationsOffOutline,
-  businessOutline,
+  cartOutline,
+  cashOutline,
+  downloadOutline,
   statsChartOutline,
-  peopleCircleOutline,
-  arrowForwardCircleOutline,
+  cubeOutline,
 } from 'ionicons/icons';
 
 import { AuthService } from '../services/auth.service';
+import { APP_MENU_ITEMS, MenuItem, confirmAndLogout } from '../shared/app-menu';
+import { BottomNavComponent } from '../shared/bottom-nav/bottom-nav.component';
 
 interface HomeService {
   title: string;
   label: string;
   icon: string;
   route: string;
+  tone?: string;
   featured?: boolean;
 }
 
@@ -88,127 +72,81 @@ interface HomeStat {
     CommonModule,
     FormsModule,
     IonContent,
-    IonIcon
+    IonIcon,
+    BottomNavComponent,
   ],
 })
 export class HomeCommonPage {
-
-  // DRAWER
   menuOpen = false;
-
-  // SEARCH
+  activeSection = 'Home';
   query = '';
-
-  // BANNER
   activeAd = 0;
   adsPaused = false;
 
-  // USER
   member = {
-    name: 'User',
+    name: 'Member',
     email: '',
-    role: 'member'
+    role: 'Member',
   };
 
-  // PAGE CONFIGURATION
   config = {
     badge: 'SURAKSHA SAATHI',
-
-    title: 'Welcome to Suraksha Saathi',
-
-    subtitle: 'Your trusted platform for secure and simple services.',
-
-    searchPlaceholder: 'Search services, wallet, team...',
-
+    title: 'Welcome back',
+    subtitle: 'Manage QR codes, wallet payouts & downline business in one tap.',
+    searchPlaceholder: 'Search QR, wallet, business...',
     quick: {
-      icon: 'grid-outline',
-      title: 'Your Dashboard',
-      text: 'Manage your account, team and transactions.',
-      button: 'Track your Dashboard',
-      route: ''
+      icon: 'speedometer-outline',
+      title: 'Live Wallet & Team Overview',
+      text: 'Check balance, direct team & recent transactions.',
+      button: 'Open Dashboard',
+      route: '/dashboard',
     },
-
     services: [] as HomeService[],
-
     banners: [
       {
-        tag: 'WELCOME',
-        title: 'Welcome to Suraksha Saathi',
-        text: 'Your trusted platform for secure and simple services.',
-        cta: 'Explore services',
-        icon: 'shield-checkmark-outline',
+        tag: 'QR SERVICES',
+        title: 'Buy & Manage QR Codes',
+        text: 'Order new QR codes instantly from your wallet balance.',
+        cta: 'Buy QR now',
+        icon: 'qr-code-outline',
         tone: 'blue',
-        route: ''
+        route: '/buy-qr',
       },
       {
         tag: 'GROW TOGETHER',
-        title: 'Build your network',
-        text: 'Connect with your team and explore new opportunities.',
+        title: 'Track Your Team Business',
+        text: 'View direct & indirect members and downline purchases.',
         cta: 'View team',
         icon: 'people-outline',
         tone: 'navy',
-        route: '/dashboard'
+        route: '/member-business',
       },
       {
-        tag: 'YOUR ACCOUNT',
-        title: 'Manage your account',
-        text: 'Keep your profile and account details up to date.',
-        cta: 'View profile',
-        icon: 'person-outline',
+        tag: 'WALLET PAYOUT',
+        title: 'Transfer Commission',
+        text: 'Move earned commissions straight to your main wallet.',
+        cta: 'Transfer now',
+        icon: 'wallet-outline',
         tone: 'sky',
-        route: '/profile'
-      }
+        route: '/commission-wallet',
+      },
     ] as Advertisement[],
-
     stats: [
-      {
-        label: 'Total Members',
-        value: '1.2K'
-      },
-      {
-        label: 'Managers',
-        value: '48'
-      },
-      {
-        label: 'Pending',
-        value: '12'
-      }
-    ] as HomeStat[]
+      { label: 'Services', value: '8+' },
+      { label: 'QR Rate', value: '₹300' },
+      { label: 'Support', value: '24×7' },
+    ] as HomeStat[],
   };
 
-  // DRAWER ITEMS
-  drawerItems = [
-    {
-      label: 'Home',
-      icon: 'home-outline',
-      route: '/home-common'
-    },
-    {
-      label: 'Dashboard',
-      icon: 'grid-outline',
-      route: '/dashboard'
-    },
-    {
-      label: 'My Profile',
-      icon: 'person-outline',
-      route: '/profile'
-    },
-    {
-      label: 'Settings',
-      icon: 'settings-outline',
-      route: '/profile'
-    }
-  ];
+  drawerItems: MenuItem[] = APP_MENU_ITEMS;
 
   constructor(
     private router: Router,
     private alertController: AlertController,
-    private authService: AuthService
+    private authService: AuthService,
   ) {
-
-    // REGISTER ALL ICONS USED BY THIS PAGE
     addIcons({
-      menuOutline,
+      appsOutline,
       closeOutline,
       ribbonOutline,
       speedometerOutline,
@@ -228,157 +166,135 @@ export class HomeCommonPage {
       logOutOutline,
       chevronForwardOutline,
       notificationsOutline,
-      personCircleOutline,
-      helpCircleOutline,
-      checkmarkCircleOutline,
-      timeOutline,
-      trendingUpOutline,
-      cardOutline,
-      callOutline,
-      megaphoneOutline,
-      giftOutline,
-      starOutline,
-      informationCircleOutline,
-      chevronBackOutline,
-      chevronDownOutline,
-      chevronUpOutline,
-      addOutline,
-      eyeOutline,
-      documentTextOutline,
-      notificationsOffOutline,
-      businessOutline,
+      cartOutline,
+      cashOutline,
+      downloadOutline,
       statsChartOutline,
-      peopleCircleOutline,
-      arrowForwardCircleOutline
+      cubeOutline,
     });
 
     this.loadUserDetails();
     this.loadServices();
   }
 
-  // USER INITIALS
   get initials(): string {
-    return this.member.name
-      .split(' ')
-      .filter(Boolean)
-      .map(part => part.charAt(0))
-      .join('')
-      .substring(0, 2)
-      .toUpperCase() || 'U';
+    return (
+      this.member.name
+        .split(' ')
+        .filter(Boolean)
+        .map((part) => part.charAt(0))
+        .join('')
+        .substring(0, 2)
+        .toUpperCase() || 'M'
+    );
   }
 
-  // FILTER SERVICES
   get filteredServices(): HomeService[] {
     const searchValue = this.query.trim().toLowerCase();
-
     if (!searchValue) {
       return this.config.services;
     }
 
-    return this.config.services.filter(item =>
-      item.label.toLowerCase().includes(searchValue) ||
-      item.title.toLowerCase().includes(searchValue)
+    return this.config.services.filter(
+      (item) =>
+        item.label.toLowerCase().includes(searchValue) ||
+        item.title.toLowerCase().includes(searchValue),
     );
   }
 
-  // LOAD USER
   loadUserDetails(): void {
-    // Temporary default values.
-    // Connect to your actual login response once
-    // the AuthService storage format is confirmed.
+    const session = this.authService.getUserSession();
+    const email = session.username ?? '';
+    const nameFromEmail = email
+      ? email
+          .split('@')[0]
+          .split(/[._\-+\d]+/)
+          .filter(Boolean)
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+          .join(' ')
+      : '';
+
     this.member = {
-      name: 'User',
-      email: '',
-      role: 'member'
+      name: nameFromEmail || 'Member',
+      email,
+      role: session.role ?? 'Member',
     };
   }
 
-  // LOAD SERVICES
   loadServices(): void {
-
     const commonServices: HomeService[] = [
       {
         title: 'Dashboard',
         label: 'Dashboard',
-        icon: 'home-outline',
+        icon: 'speedometer-outline',
         route: '/dashboard',
-        featured: true
+        tone: 'blue',
+        featured: true,
+      },
+      {
+        title: 'My QR',
+        label: 'My QR',
+        icon: 'qr-code-outline',
+        route: '/my-qr-codes',
+        tone: 'indigo',
+      },
+      {
+        title: 'Buy QR',
+        label: 'Buy QR',
+        icon: 'cart-outline',
+        route: '/buy-qr',
+        tone: 'amber',
       },
       {
         title: 'My Profile',
-        label: 'My Profile',
+        label: 'Profile',
         icon: 'person-outline',
-        route: '/profile'
+        route: '/profile',
+        tone: 'slate',
       },
-      {
-        title: 'Change Password',
-        label: 'Change Password',
-        icon: 'lock-closed-outline',
-        route: '/change-password'
-      }
-    ];
-
-    const adminServices: HomeService[] = [
-      {
-        title: 'Manage Users',
-        label: 'Manage Users',
-        icon: 'people-outline',
-        route: '/users'
-      },
-      {
-        title: 'Reports',
-        label: 'Reports',
-        icon: 'receipt-outline',
-        route: '/reports'
-      },
-      {
-        title: 'Settings',
-        label: 'Settings',
-        icon: 'settings-outline',
-        route: '/settings'
-      }
     ];
 
     const memberServices: HomeService[] = [
       {
-        title: 'Buy QR',
-        label: 'Buy QR',
-        icon: 'qr-code-outline',
-        route: '/buy-qr'
-      },
-      {
-        title: 'My Wallet',
-        label: 'My Wallet',
-        icon: 'wallet-outline',
-        route: '/wallet'
-      },
-      {
-        title: 'Transfer Commission',
-        label: 'Transfer Commission',
+        title: 'Transfer Commission to Main Wallet',
+        label: 'Commission',
         icon: 'swap-horizontal-outline',
-        route: '/transfer-commission'
+        route: '/commission-wallet',
+        tone: 'green',
       },
       {
-        title: 'Transaction History',
-        label: 'Transaction History',
+        title: 'Downline QR Buy History',
+        label: 'Downline QR',
         icon: 'receipt-outline',
-        route: '/transaction-history'
+        route: '/downline-purchases',
+        tone: 'purple',
       },
       {
-        title: 'My Team',
-        label: 'My Team',
-        icon: 'people-outline',
-        route: '/team'
-      }
+        title: 'Team Business',
+        label: 'Business',
+        icon: 'stats-chart-outline',
+        route: '/member-business',
+        tone: 'blue',
+      },
+      {
+        title: 'QR Delivery Status',
+        label: 'Delivery',
+        icon: 'cube-outline',
+        route: '/qr-delivery',
+        tone: 'teal',
+      },
+      {
+        title: 'Cash Request',
+        label: 'Cash Request',
+        icon: 'cash-outline',
+        route: '/cash-request',
+        tone: 'amber',
+      },
     ];
 
-    this.config.services =
-      this.member.role === 'admin'
-        ? [...commonServices, ...adminServices]
-        : [...commonServices, ...memberServices];
+    this.config.services = [...commonServices, ...memberServices];
   }
 
-  // DRAWER
   toggleMenu(): void {
     this.menuOpen = !this.menuOpen;
   }
@@ -387,28 +303,21 @@ export class HomeCommonPage {
     this.menuOpen = false;
   }
 
-  // NAVIGATION
-  go(route: string): void {
+  go(route?: string): void {
     if (!route) return;
-
     this.closeMenu();
-
-    this.router.navigateByUrl(route).catch(error => {
+    this.router.navigateByUrl(route).catch((error) => {
       console.error('Navigation error:', error);
     });
   }
 
-  // DASHBOARD
   openDashboard(): void {
     this.go('/dashboard');
   }
 
-  // SEARCH
   search(): void {
     if (!this.query.trim()) return;
-
     const found = this.filteredServices[0];
-
     if (found) {
       this.go(found.route);
     } else {
@@ -420,25 +329,17 @@ export class HomeCommonPage {
     const alert = await this.alertController.create({
       header: 'No Service Found',
       message: `No service found for "${this.query}". Please try another keyword.`,
-      buttons: ['OK']
+      buttons: ['OK'],
     });
-
     await alert.present();
   }
 
-  // BANNER DOT NAVIGATION
   goToAd(index: number): void {
-    if (index < 0 || index >= this.config.banners.length) {
-      return;
-    }
-
+    if (index < 0 || index >= this.config.banners.length) return;
     this.activeAd = index;
   }
 
-  // BANNER SCROLL
-  onAdsScroll(): void {
-    // Scroll tracking can be added if required.
-  }
+  onAdsScroll(): void {}
 
   pauseAds(): void {
     this.adsPaused = true;
@@ -448,50 +349,20 @@ export class HomeCommonPage {
     this.adsPaused = false;
   }
 
-  // DRAWER ACTIVE STATE
-  isActive(route: string): boolean {
-    return this.router.url === route;
+  isActive(route?: string): boolean {
+    return !!route && this.router.url === route;
   }
 
-  // DRAWER NAVIGATION
-  onDrawerNav(route: string): void {
-    this.go(route);
-  }
-
-  // LOGOUT
-  async logout(): Promise<void> {
-
+  onDrawerNav(item: MenuItem): void {
+    this.activeSection = item.label;
     this.closeMenu();
-
-    const alert = await this.alertController.create({
-      header: 'Confirm Logout',
-      message: 'Are you sure you want to logout from Suraksha Saathi?',
-      backdropDismiss: false,
-      buttons: [
-        {
-          text: 'Cancel',
-          role: 'cancel'
-        },
-        {
-          text: 'Logout',
-          role: 'confirm',
-          cssClass: 'danger'
-        }
-      ]
-    });
-
-    await alert.present();
-
-    const { role } = await alert.onDidDismiss();
-
-    if (role !== 'confirm') {
-      return;
+    if (item.route) {
+      this.go(item.route);
     }
+  }
 
-    this.authService.logout();
-
-    await this.router.navigateByUrl('/home', {
-      replaceUrl: true
-    });
+  async logout(): Promise<void> {
+    this.closeMenu();
+    await confirmAndLogout(this.alertController, this.authService, this.router);
   }
 }

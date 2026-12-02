@@ -13,5 +13,17 @@ describe('HomeCommonPage', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+    expect(component.drawerItems.map((item) => item.label)).toEqual([
+      'Home',
+      'Dashboard',
+      'My QR',
+      'Buy QR',
+      'Transfer Commission to Main Wallet',
+      'Downline QR Buy History',
+      'Team Business',
+      'Received QR',
+      'Cash Request',
+      'Change Password',
+    ]);
   });
 });

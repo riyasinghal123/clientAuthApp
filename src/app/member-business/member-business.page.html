@@ -1,0 +1,137 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="page-toolbar">
+    <ion-buttons slot="start" class="start-actions">
+      <button
+        type="button"
+        class="nav-icon-btn"
+        (click)="goBack()"
+        aria-label="Go back"
+      >
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </button>
+    </ion-buttons>
+
+    <ion-title>Team Business</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="page-content" [fullscreen]="true">
+  <div class="page-shell">
+    <!-- Hero -->
+    <section class="page-hero">
+      <div class="page-hero-top">
+        <div>
+          <span class="hero-eyebrow">TEAM ANALYTICS</span>
+          <h1>Downline Member Business</h1>
+          <p>Search and view business performance of any downline member</p>
+        </div>
+        <div class="hero-badge-icon">
+          <ion-icon name="git-network-outline"></ion-icon>
+        </div>
+      </div>
+      <div class="hero-glow"></div>
+    </section>
+
+    <!-- Search card -->
+    <section class="surface-card">
+      <div class="card-head">
+        <h2 class="mb-card-title">
+          <ion-icon name="search-outline"></ion-icon> Search Member Business
+        </h2>
+        <span class="soft-pill">Downline Only</span>
+      </div>
+
+      <div class="mb-field">
+        <label for="mb-id">Downline Member ID</label>
+        <input
+          id="mb-id"
+          type="text"
+          inputmode="numeric"
+          placeholder="Enter Member ID (e.g. 5)"
+          [class.invalid]="errors.memberId"
+          [value]="memberId"
+          (input)="onIdInput($event)"
+        />
+        <small class="mb-error" *ngIf="errors.memberId">{{ errors.memberId }}</small>
+      </div>
+
+      <div class="mb-dates">
+        <div class="mb-field">
+          <label for="mb-from">From Date</label>
+          <input
+            id="mb-from"
+            type="date"
+            [class.invalid]="errors.dates"
+            [value]="fromDate"
+            [max]="toDate"
+            (change)="fromDate = $any($event.target).value"
+          />
+        </div>
+        <div class="mb-field">
+          <label for="mb-to">To Date</label>
+          <input
+            id="mb-to"
+            type="date"
+            [class.invalid]="errors.dates"
+            [value]="toDate"
+            [min]="fromDate"
+            (change)="toDate = $any($event.target).value"
+          />
+        </div>
+      </div>
+      <small class="mb-error" *ngIf="errors.dates">{{ errors.dates }}</small>
+
+      <button type="button" class="primary-cta" [disabled]="loading" (click)="display()">
+        <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
+        <ng-container *ngIf="!loading">
+          <ion-icon name="desktop-outline"></ion-icon>
+          Display Business
+        </ng-container>
+      </button>
+
+      <p class="mb-note">
+        <ion-icon name="shield-checkmark-outline"></ion-icon>
+        Only your direct and indirect downline members can be searched.
+      </p>
+    </section>
+
+    <!-- Result -->
+    <section class="surface-card mb-result" *ngIf="result as r">
+      <div class="mb-result-top">
+        <div class="mb-avatar">{{ initials(r.name) }}</div>
+        <div class="mb-who">
+          <b>{{ r.name }}</b>
+          <small>Member ID: #{{ r.memberId }}</small>
+        </div>
+      </div>
+      <p class="mb-period">
+        {{ r.from | date: 'dd MMM yyyy' }} – {{ r.to | date: 'dd MMM yyyy' }}
+      </p>
+
+      <div class="mb-stats">
+        <div class="mb-stat">
+          <span>Total Business</span>
+          <strong>{{ inr(r.totalBusiness) }}</strong>
+        </div>
+        <div class="mb-stat">
+          <span>QR Purchased</span>
+          <strong>{{ r.qrPurchased }}</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Not found -->
+    <div class="empty-card" *ngIf="notFound">
+      <div class="empty-icon"><ion-icon name="search-outline"></ion-icon></div>
+      <h3>No member found</h3>
+      <p>Check the Member ID. Only members in your downline can be searched.</p>
+    </div>
+
+    <!-- Initial hint -->
+    <div class="empty-card" *ngIf="!result && !notFound && !loading">
+      <div class="empty-icon"><ion-icon name="git-network-outline"></ion-icon></div>
+      <h3>Search a downline member</h3>
+      <p>Enter a Member ID and date range, then tap Display Business to view results.</p>
+    </div>
+  </div>
+</ion-content>

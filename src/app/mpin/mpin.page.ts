@@ -4,9 +4,6 @@ import { Router } from '@angular/router';
 
 import {
   IonContent,
-  IonHeader,
-  IonToolbar,
-  IonTitle,
   IonIcon
 } from '@ionic/angular';
 
@@ -20,9 +17,6 @@ import { chevronBack, backspaceOutline } from 'ionicons/icons';
   standalone: true,
   imports: [
     IonContent,
-    IonHeader,
-    IonToolbar,
-    IonTitle,
     IonIcon
   ]
 })
@@ -45,9 +39,7 @@ export class MpinPage {
   }
 
   back() {
-    this.router.navigate(['/login'], {
-      queryParams: { role: 'user' }
-    });
+    this.router.navigateByUrl('/home');
   }
 
   press(d: string) {

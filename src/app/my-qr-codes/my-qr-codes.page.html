@@ -1,0 +1,268 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="qr-toolbar">
+    <ion-buttons slot="start" class="start-actions">
+      <button
+        type="button"
+        class="nav-icon-btn back-btn"
+        (click)="goBack()"
+        aria-label="Go back"
+      >
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </button>
+    </ion-buttons>
+
+    <ion-title>My QR Codes</ion-title>
+
+    <ion-buttons slot="end">
+      <button
+        type="button"
+        class="nav-icon-btn refresh-btn"
+        [class.spinning]="loading"
+        (click)="loadQrs()"
+        aria-label="Refresh"
+      >
+        <ion-icon name="refresh-outline"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="onPullRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="page">
+    <!-- Hero Summary Banner -->
+    <section class="qr-hero">
+      <div class="qr-hero-top">
+        <div>
+          <span class="hero-eyebrow">QR INVENTORY</span>
+          <h1>Manage Your QR Codes</h1>
+          <p class="subtitle">Scan, share, or update activation status anytime</p>
+        </div>
+        <div class="hero-badge-icon">
+          <ion-icon name="qr-code-outline"></ion-icon>
+        </div>
+      </div>
+
+      <div class="summary">
+        <button type="button" class="sum-item" (click)="filter = 'all'">
+          <span class="sum-num">{{ total }}</span>
+          <span class="sum-label">
+            <ion-icon name="qr-code-outline"></ion-icon>Total
+          </span>
+        </button>
+        <button type="button" class="sum-item" (click)="filter = 'active'">
+          <span class="sum-num green">{{ activeCount }}</span>
+          <span class="sum-label">
+            <ion-icon name="checkmark-circle-outline"></ion-icon>Active
+          </span>
+        </button>
+        <button type="button" class="sum-item" (click)="filter = 'inactive'">
+          <span class="sum-num red">{{ inactiveCount }}</span>
+          <span class="sum-label">
+            <ion-icon name="close-circle-outline"></ion-icon>Inactive
+          </span>
+        </button>
+      </div>
+
+      <div class="hero-glow"></div>
+    </section>
+
+    <!-- Search + filter -->
+    <div class="controls-card">
+      <ion-searchbar
+        class="search"
+        placeholder="Search QR ID, vehicle, member..."
+        [debounce]="250"
+        (ionInput)="search = $any($event).target.value"
+      ></ion-searchbar>
+
+      <ion-segment [(ngModel)]="filter" class="filter" mode="ios">
+        <ion-segment-button value="all">
+          <ion-label>All ({{ total }})</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="active">
+          <ion-label>Active ({{ activeCount }})</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="inactive">
+          <ion-label>Inactive ({{ inactiveCount }})</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </div>
+
+    <!-- Loading -->
+    <ng-container *ngIf="loading">
+      <div class="ticket sk" *ngFor="let s of [1, 2]">
+        <ion-skeleton-text [animated]="true" class="sk-qr"></ion-skeleton-text>
+        <div class="sk-lines">
+          <ion-skeleton-text [animated]="true" style="width: 65%"></ion-skeleton-text>
+          <ion-skeleton-text [animated]="true" style="width: 45%"></ion-skeleton-text>
+          <ion-skeleton-text [animated]="true" style="width: 85%"></ion-skeleton-text>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Tickets -->
+    <ng-container *ngIf="!loading">
+      <article
+        class="ticket"
+        *ngFor="let qr of filtered; trackBy: trackById"
+        [class.is-inactive]="!qr.isActive"
+      >
+        <div class="ticket-main">
+          <button
+            type="button"
+            class="qr-frame"
+            (click)="viewQr(qr)"
+            aria-label="Open QR code"
+          >
+            <img *ngIf="qr.qrImage" [src]="qr.qrImage" alt="QR code" />
+            <ion-skeleton-text
+              *ngIf="!qr.qrImage"
+              [animated]="true"
+            ></ion-skeleton-text>
+            <span class="qr-expand">
+              <ion-icon name="expand-outline"></ion-icon>
+            </span>
+          </button>
+
+          <div class="info">
+            <div class="badges">
+              <span
+                class="pill"
+                [class.pill-green]="qr.isActive"
+                [class.pill-red]="!qr.isActive"
+              >
+                <span class="dot"></span>{{ qr.isActive ? 'Active' : 'Inactive' }}
+              </span>
+              <span
+                class="pill"
+                [class.pill-amber]="!qr.isPaid"
+                [class.pill-green]="qr.isPaid"
+              >
+                <ion-icon
+                  [name]="qr.isPaid ? 'checkmark-circle' : 'alert-circle-outline'"
+                ></ion-icon>
+                {{ qr.isPaid ? 'Paid' : 'Unpaid' }}
+              </span>
+            </div>
+
+            <div class="member">
+              <span class="label">Member ID</span>
+              <strong>#{{ qr.memberId }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="tear"></div>
+
+        <button type="button" class="qr-id" (click)="copyId(qr.id)" aria-label="Copy QR ID">
+          <div class="qr-id-meta">
+            <span class="qr-id-caption">QR ID</span>
+            <span class="qr-id-text">{{ qr.id }}</span>
+          </div>
+          <span class="copy-chip">
+            <ion-icon name="copy-outline"></ion-icon>
+            Copy
+          </span>
+        </button>
+
+        <dl class="meta">
+          <div class="meta-box">
+            <dt>Vehicle No.</dt>
+            <dd>{{ qr.vehicleNo || 'Not Assigned' }}</dd>
+          </div>
+          <div class="meta-box">
+            <dt>Created</dt>
+            <dd>{{ qr.createdDate | date: 'dd MMM yyyy' }}</dd>
+          </div>
+          <div class="meta-box">
+            <dt>Activated</dt>
+            <dd>
+              {{ qr.activatedDate ? (qr.activatedDate | date: 'dd MMM yyyy') : 'Pending' }}
+            </dd>
+          </div>
+        </dl>
+
+        <div class="actions">
+          <ion-button class="btn btn-soft" (click)="viewQr(qr)">
+            <ion-icon slot="start" name="qr-code-outline"></ion-icon>
+            View QR
+          </ion-button>
+          <ion-button
+            class="btn"
+            [class.btn-danger]="qr.isActive"
+            [class.btn-ok]="!qr.isActive"
+            (click)="toggleStatus(qr)"
+          >
+            <ion-icon
+              slot="start"
+              [name]="qr.isActive ? 'pause-circle-outline' : 'play-circle-outline'"
+            ></ion-icon>
+            {{ qr.isActive ? 'Deactivate' : 'Activate' }}
+          </ion-button>
+        </div>
+      </article>
+
+      <div class="empty" *ngIf="!filtered.length">
+        <div class="empty-icon">
+          <ion-icon name="qr-code-outline"></ion-icon>
+        </div>
+        <h3>No QR codes found</h3>
+        <p>Try clearing your search or switching the status filter.</p>
+      </div>
+    </ng-container>
+  </div>
+
+  <!-- Full QR sheet -->
+  <ion-modal
+    [isOpen]="!!selected"
+    [initialBreakpoint]="0.82"
+    [breakpoints]="[0, 0.82, 1]"
+    (didDismiss)="selected = null"
+  >
+    <ng-template>
+      <ion-content class="sheet-content">
+        <div class="sheet" *ngIf="selected">
+          <div class="sheet-pill-row">
+            <span
+              class="pill"
+              [class.pill-green]="selected.isActive"
+              [class.pill-red]="!selected.isActive"
+            >
+              <span class="dot"></span>{{ selected.isActive ? 'Active' : 'Inactive' }}
+            </span>
+            <span class="sheet-member">Member #{{ selected.memberId }}</span>
+          </div>
+          <h2>Scan This QR Code</h2>
+          <p class="sheet-sub">Present this code for quick verification</p>
+          <div class="sheet-qr">
+            <img [src]="selected.qrImage" alt="QR code" />
+          </div>
+          <p class="sheet-id">{{ selected.id }}</p>
+          <div class="sheet-actions">
+            <ion-button
+              expand="block"
+              class="btn btn-primary"
+              (click)="copyId(selected.id)"
+            >
+              <ion-icon slot="start" name="copy-outline"></ion-icon>Copy QR ID
+            </ion-button>
+            <ion-button
+              expand="block"
+              fill="outline"
+              class="btn btn-ghost"
+              (click)="shareQr(selected)"
+            >
+              <ion-icon slot="start" name="share-social-outline"></ion-icon>Share QR
+            </ion-button>
+          </div>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>
+
+<app-bottom-nav active="my-qr"></app-bottom-nav>

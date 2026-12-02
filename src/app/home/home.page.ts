@@ -164,6 +164,8 @@ submit(): void {
 
       if (success) {
 
+        this.authService.saveLoginSession(response?.data ?? response);
+
         this.isLoading = false;
         this.error = '';
 

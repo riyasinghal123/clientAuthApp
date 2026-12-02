@@ -1,0 +1,252 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="bq-toolbar">
+    <ion-buttons slot="start" class="start-actions">
+  
+      <button
+        type="button"
+        class="nav-icon-btn back-btn"
+        (click)="goBack()"
+        aria-label="Go back"
+      >
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </button>
+    </ion-buttons>
+
+    <ion-title>Buy QR Codes</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="bq-content" [fullscreen]="true">
+  <div class="bq-page">
+    <!-- Hero Wallet Banner -->
+    <section class="bq-hero">
+      <div class="bq-hero-top">
+        <div>
+          <span class="hero-eyebrow">QR PURCHASE</span>
+          <h1>Buy QR Codes</h1>
+          <p>Instant checkout using your wallet balance</p>
+        </div>
+        <div class="bq-hero-icon">
+          <ion-icon name="qr-code-outline"></ion-icon>
+        </div>
+      </div>
+
+      <div class="bq-wallet">
+        <div class="bq-wallet-left">
+          <div class="bq-wallet-icon">
+            <ion-icon name="wallet-outline"></ion-icon>
+          </div>
+          <div class="bq-wallet-text">
+            <span>Available Wallet Balance</span>
+            <strong>{{ inr(balance) }}</strong>
+          </div>
+        </div>
+        <div class="bq-rate-pill">{{ inr(pricePerQr) }} / QR</div>
+      </div>
+
+      <div class="hero-glow"></div>
+    </section>
+
+    <!-- Success banner -->
+    <section class="bq-success" *ngIf="done">
+      <div class="bq-success-top">
+        <div class="bq-success-icon">
+          <ion-icon name="checkmark-circle"></ion-icon>
+        </div>
+        <div>
+          <h2>Purchase Successful</h2>
+          <p>Your wallet has been debited and QR codes are ready.</p>
+        </div>
+      </div>
+      <div class="bq-success-grid">
+        <div class="success-tile">
+          <span>QR Purchased</span>
+          <b>{{ done.qty }}</b>
+        </div>
+        <div class="success-tile">
+          <span>Deducted</span>
+          <b>{{ inr(done.total) }}</b>
+        </div>
+        <div class="success-tile">
+          <span>Balance</span>
+          <b>{{ inr(done.remaining) }}</b>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quantity -->
+    <section class="bq-card">
+      <div class="bq-card-head">
+        <label class="bq-label" for="bq-qty">Number of QR Codes</label>
+        <span class="bq-max-pill">Max {{ maxQty }}</span>
+      </div>
+
+      <div class="bq-stepper">
+        <button
+          type="button"
+          class="bq-step"
+          [disabled]="qty <= 1"
+          (click)="setQty(qty - 1)"
+          aria-label="Decrease"
+        >
+          <ion-icon name="remove-outline"></ion-icon>
+        </button>
+
+        <input
+          id="bq-qty"
+          class="bq-input"
+          type="text"
+          inputmode="numeric"
+          [value]="qty"
+          (input)="onQtyInput($event)"
+        />
+
+        <button
+          type="button"
+          class="bq-step"
+          [disabled]="qty >= maxQty"
+          (click)="setQty(qty + 1)"
+          aria-label="Increase"
+        >
+          <ion-icon name="add-outline"></ion-icon>
+        </button>
+      </div>
+
+      <div class="bq-chips">
+        <button
+          type="button"
+          *ngFor="let n of quickQty"
+          [class.on]="qty === n"
+          (click)="setQty(n)"
+        >
+          {{ n }} QR
+        </button>
+      </div>
+    </section>
+
+    <!-- Order summary -->
+    <section class="bq-card">
+      <div class="bq-card-head">
+        <h3>Order Summary</h3>
+        <span class="bq-rate-tag">Wallet Pay</span>
+      </div>
+
+      <div class="bq-row">
+        <span>Price per QR</span>
+        <b>{{ inr(pricePerQr) }}</b>
+      </div>
+      <div class="bq-row">
+        <span>Quantity</span>
+        <b>{{ qty }}</b>
+      </div>
+      <div class="bq-row">
+        <span>Balance After Order</span>
+        <b [class.neg]="insufficient">
+          {{ insufficient ? 'Insufficient' : inr(balance - total) }}
+        </b>
+      </div>
+
+      <div class="bq-tear"></div>
+
+      <div class="bq-total">
+        <div class="bq-total-top">
+          <span>Total Payable</span>
+          <small>{{ qty }} QR × ₹{{ pricePerQr }}</small>
+        </div>
+        <strong>{{ inr(total) }}</strong>
+      </div>
+    </section>
+
+    <!-- Wallet note -->
+    <div class="bq-note" [class.warn]="insufficient">
+      <ion-icon
+        [name]="insufficient ? 'warning-outline' : 'information-circle-outline'"
+      ></ion-icon>
+      <span *ngIf="!insufficient">
+        If your balance is insufficient, the purchase won’t go through and
+        nothing is deducted.
+      </span>
+      <span *ngIf="insufficient">
+        Your balance is {{ inr(balance) }}, which is not enough for this order.
+        Reduce the quantity or add money to your wallet.
+      </span>
+    </div>
+
+    <!-- Actions -->
+    <div class="bq-actions">
+      <button type="button" class="bq-btn bq-cancel" (click)="goBack()">
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="bq-btn bq-cta"
+        [disabled]="insufficient"
+        (click)="sheet = true"
+      >
+        Buy {{ qty }} QR · {{ inr(total) }}
+      </button>
+    </div>
+  </div>
+</ion-content>
+
+<!-- Confirm bottom sheet -->
+<ion-modal
+  class="bq-sheet"
+  [isOpen]="sheet"
+  [initialBreakpoint]="0.62"
+  [breakpoints]="[0, 0.62]"
+  [backdropBreakpoint]="0.2"
+  [canDismiss]="!loading"
+  (didDismiss)="sheet = false"
+>
+  <ng-template>
+    <div class="bq-sheet-body">
+      <span class="sheet-eyebrow">CHECKOUT CONFIRMATION</span>
+      <h2>Confirm Purchase</h2>
+      <p class="sub">Please review the order details before continuing.</p>
+
+      <div class="bq-sheet-rows">
+        <div class="bq-row">
+          <span>QR Quantity</span>
+          <b>{{ qty }}</b>
+        </div>
+        <div class="bq-row">
+          <span>Rate per QR</span>
+          <b>{{ inr(pricePerQr) }}</b>
+        </div>
+      </div>
+
+      <div class="bq-sheet-total">
+        <span>Total to be Deducted</span>
+        <strong>{{ inr(total) }}</strong>
+      </div>
+
+      <div class="bq-note warn">
+        <ion-icon name="warning-outline"></ion-icon>
+        <span>This amount will be deducted from your wallet immediately.</span>
+      </div>
+
+      <div class="bq-actions modal-actions">
+        <button
+          type="button"
+          class="bq-btn bq-cancel"
+          [disabled]="loading"
+          (click)="sheet = false"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="bq-btn bq-cta"
+          [disabled]="loading"
+          (click)="confirm()"
+        >
+          <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
+          <span *ngIf="!loading">Confirm Purchase</span>
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</ion-modal>
+
+<app-bottom-nav active="buy-qr"></app-bottom-nav>

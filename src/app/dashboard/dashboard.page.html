@@ -1,297 +1,273 @@
-
 <ion-content [fullscreen]="true" class="dashboard-content">
+  <div class="dash-app">
+    <!-- Native Mobile Top App Bar with Back Button -->
+    <header class="topbar">
+      <button
+        type="button"
+        class="back-btn"
+        (click)="goBack()"
+        aria-label="Go back"
+      >
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </button>
 
-  <div class="app-layout">
+      <div class="welcome">
+        <span class="greeting">MY WALLET &amp; TEAM</span>
+        <h1>Dashboard</h1>
+        <p *ngIf="member.email">{{ member.email }}</p>
+      </div>
 
-    <div class="scrim" *ngIf="menuOpen"
-         (click)="menuOpen = false"></div>
+      <div class="header-actions">
+        <span class="role-badge" *ngIf="member.role">{{ member.role }}</span>
+        <button
+          type="button"
+          class="avatar"
+          (click)="goTo('/profile')"
+          aria-label="Open profile"
+        >
+          {{ initials }}
+        </button>
+      </div>
+    </header>
 
-    <!-- Sidebar -->
-    <aside class="sidebar" [class.mobile-open]="menuOpen">
+    <section class="page-body">
+      <!-- Virtual Wallet Card -->
+      <div class="wallet-hero">
+        <div class="wallet-top">
+          <div>
+            <span class="hero-tag">AVAILABLE WALLET</span>
+            <h2>{{ wallet.available | currency:'INR' }}</h2>
+            <small class="wallet-sub">Your personal wallet balance</small>
+          </div>
 
-      <div class="brand">
-        <img src="assets/resources/splash-logo.jpeg"
-             alt="Janta Global Group">
-        <div class="brand-name">
-          <strong>Janta Global</strong>
-          <span>GROUP</span>
+          <div class="wallet-symbol">
+            <ion-icon name="wallet-outline"></ion-icon>
+          </div>
+        </div>
+
+        <div class="wallet-bottom">
+          <div>
+            <span>Credits</span>
+            <strong>{{ wallet.credits | currency:'INR' }}</strong>
+          </div>
+          <div>
+            <span>Debits</span>
+            <strong>{{ wallet.debits | currency:'INR' }}</strong>
+          </div>
+          <div>
+            <span>Direct Wallet</span>
+            <strong>{{ wallet.directTeamWallet | currency:'INR' }}</strong>
+          </div>
+          <div>
+            <span>Indirect Wallet</span>
+            <strong>{{ wallet.indirectTeamWallet | currency:'INR' }}</strong>
+          </div>
+        </div>
+
+        <div class="wallet-decoration"></div>
+      </div>
+
+      <!-- Native App Quick Actions Strip -->
+      <div class="quick-actions">
+        <button type="button" class="qa-btn" (click)="goTo('/buy-qr')">
+          <span class="qa-icon blue"><ion-icon name="cart-outline"></ion-icon></span>
+          <span>Buy QR</span>
+        </button>
+        <button type="button" class="qa-btn" (click)="goTo('/my-qr-codes')">
+          <span class="qa-icon indigo"><ion-icon name="qr-code-outline"></ion-icon></span>
+          <span>My QR</span>
+        </button>
+        <button type="button" class="qa-btn" (click)="goTo('/commission-wallet')">
+          <span class="qa-icon green"><ion-icon name="swap-horizontal-outline"></ion-icon></span>
+          <span>Transfer</span>
+        </button>
+        <button type="button" class="qa-btn" (click)="goTo('/cash-request')">
+          <span class="qa-icon amber"><ion-icon name="cash-outline"></ion-icon></span>
+          <span>Cash Out</span>
+        </button>
+      </div>
+
+      <!-- Overview Bento Grid -->
+      <div class="section-heading">
+        <div>
+          <h2>Overview</h2>
+          <p>Live account snapshot</p>
         </div>
       </div>
 
-      <p class="menu-heading">MENU</p>
+      <div class="kpi-grid">
+        <article class="kpi">
+          <div class="kpi-icon green">
+            <ion-icon name="wallet-outline"></ion-icon>
+          </div>
+          <span>Available Wallet</span>
+          <strong>{{ wallet.available | currency:'INR' }}</strong>
+          <small>Personal balance</small>
+        </article>
 
-      <nav>
-        <button *ngFor="let item of menu"
-          class="nav-item"
-          [class.active]="activeSection === item.label"
-          (click)="setSection(item.label, item.route)">
-          <ion-icon [name]="item.icon"></ion-icon>
-          <span>{{ item.label }}</span>
-        </button>
-      </nav>
+        <article class="kpi">
+          <div class="kpi-icon blue">
+            <ion-icon name="trending-up-outline"></ion-icon>
+          </div>
+          <span>Commission Wallet</span>
+          <strong>{{ wallet.commission | currency:'INR' }}</strong>
+          <small>Earned commission</small>
+        </article>
 
-      <button class="logout" (click)="logout()">
-        <ion-icon name="log-out-outline"></ion-icon>
-        Logout
-      </button>
-    </aside>
+        <article class="kpi">
+          <div class="kpi-icon purple">
+            <ion-icon name="people-outline"></ion-icon>
+          </div>
+          <span>Team Members</span>
+          <strong>{{ wallet.directTeam + wallet.indirectTeam }}</strong>
+          <small>Direct: {{ wallet.directTeam }} · Indirect: {{ wallet.indirectTeam }}</small>
+        </article>
 
-    <!-- Main -->
-    <main class="main-area">
+        <article class="kpi">
+          <div class="kpi-icon orange">
+            <ion-icon name="cash-outline"></ion-icon>
+          </div>
+          <span>Total Credits</span>
+          <strong>{{ wallet.credits | currency:'INR' }}</strong>
+          <small>{{ wallet.personalTxnCount }} personal transactions</small>
+        </article>
+      </div>
 
-      <header class="topbar">
-
-        <button class="menu-toggle"
-          (click)="menuOpen = !menuOpen">
-          <ion-icon name="menu-outline"></ion-icon>
-        </button>
-
-        <div class="welcome">
-          <span class="greeting">YOUR DASHBOARD</span>
-          <h1>Welcome back! 👋</h1>
-          <p>{{ member.email }}</p>
+      <!-- My Team with Native Segmented Switcher -->
+      <div class="section-heading">
+        <div>
+          <h2>My Downline Team</h2>
+          <p>{{ wallet.directTeam }} direct · {{ wallet.indirectTeam }} indirect</p>
         </div>
+        <button type="button" class="link-btn" (click)="goTo('/member-business')">
+          Analytics
+          <ion-icon name="arrow-forward-outline"></ion-icon>
+        </button>
+      </div>
 
-        <div class="header-actions">
-          <button class="bell">
-            <ion-icon name="notifications-outline"></ion-icon>
-            <i class="dot" *ngIf="hasNotifications"></i>
+      <div class="team-card">
+        <div class="team-tabs" role="tablist">
+          <button
+            type="button"
+            class="team-tab"
+            [class.active]="teamTab === 'direct'"
+            (click)="teamTab = 'direct'"
+          >
+            Direct Members ({{ wallet.directTeam }})
           </button>
-
-          <div class="avatar">{{ initials }}</div>
+          <button
+            type="button"
+            class="team-tab"
+            [class.active]="teamTab === 'indirect'"
+            (click)="teamTab = 'indirect'"
+          >
+            Indirect Members ({{ wallet.indirectTeam }})
+          </button>
         </div>
 
-      </header>
-
-      <section class="page-body">
-
-        <!-- Wallet Hero -->
-        <div class="wallet-hero">
-
-          <div class="wallet-top">
-            <div>
-              <span>MY AVAILABLE BALANCE</span>
-              <h2>{{ wallet.available | currency:'INR' }}</h2>
-            </div>
-
-            <div class="wallet-symbol">
-              <ion-icon name="wallet-outline"></ion-icon>
-            </div>
-          </div>
-
-          <div class="wallet-bottom">
-            <div>
-              <span>Commission Wallet</span>
-              <strong>{{ wallet.commission | currency:'INR' }}</strong>
-            </div>
-
-            <div>
-              <span>Personal Credits</span>
-              <strong>{{ wallet.credits | currency:'INR' }}</strong>
-            </div>
-          </div>
-
-          <div class="wallet-decoration"></div>
-        </div>
-
-        <!-- Statistics -->
-        <div class="section-heading">
-          <div>
-            <h2>Overview</h2>
-            <p>Your financial summary</p>
-          </div>
-        </div>
-
-        <div class="kpi-grid">
-
-          <article class="kpi">
-            <div class="kpi-icon green">
-              <ion-icon name="wallet-outline"></ion-icon>
-            </div>
-            <span>Available Wallet</span>
-            <strong>{{ wallet.available | currency:'INR' }}</strong>
-          </article>
-
-          <article class="kpi">
-            <div class="kpi-icon blue">
-              <ion-icon name="trending-up-outline"></ion-icon>
-            </div>
-            <span>Commission Wallet</span>
-            <strong>{{ wallet.commission | currency:'INR' }}</strong>
-          </article>
-
-          <article class="kpi">
-            <div class="kpi-icon purple">
-              <ion-icon name="people-outline"></ion-icon>
-            </div>
-            <span>Team Members</span>
-            <strong>{{ team.direct.length + team.indirect.length }}</strong>
-            <small>{{ team.direct.length }} Direct · {{ team.indirect.length }} Indirect</small>
-          </article>
-
-          <article class="kpi">
-            <div class="kpi-icon orange">
-              <ion-icon name="cash-outline"></ion-icon>
-            </div>
-            <span>Total Debits</span>
-            <strong>{{ wallet.debits | currency:'INR' }}</strong>
-          </article>
-
-        </div>
-
-        <!-- Team -->
-        <div class="section-heading">
-          <div>
-            <h2>My Team</h2>
-            <p>Your network at a glance</p>
-          </div>
-
-          <a class="link" (click)="setSection('Team Overview')">
-            View all
-            <ion-icon name="arrow-forward-outline"></ion-icon>
-          </a>
-        </div>
-
-        <div class="team-card">
-
-          <div class="team-summary">
-
-            <div class="team-count direct">
-              <div class="team-icon">
-                <ion-icon name="person-outline"></ion-icon>
-              </div>
-              <div>
-                <strong>{{ team.direct.length }}</strong>
-                <span>Direct Members</span>
-              </div>
-            </div>
-
-            <div class="team-count indirect">
-              <div class="team-icon">
-                <ion-icon name="people-outline"></ion-icon>
-              </div>
-              <div>
-                <strong>{{ team.indirect.length }}</strong>
-                <span>Indirect Members</span>
-              </div>
-            </div>
-
-          </div>
-
-          <h3>Direct Members</h3>
-
-          <div class="member-list">
+        <ng-container *ngIf="teamTab === 'direct'">
+          <div class="member-list" *ngIf="team.direct.length > 0; else noDirectMembers">
             <div *ngFor="let m of team.direct" class="member-row">
-
               <div class="m-avatar">{{ m.name.charAt(0) }}</div>
-
               <div class="m-main">
                 <strong>{{ m.name }}</strong>
-                <span>{{ m.father }}</span>
+                <span>{{ m.father }} · ID {{ m.id }}</span>
               </div>
-
               <div class="m-side">
                 <span class="level">Level {{ m.level }}</span>
                 <small>{{ m.phone }}</small>
               </div>
-
             </div>
           </div>
+          <ng-template #noDirectMembers>
+            <p class="empty-state">No direct members found.</p>
+          </ng-template>
+        </ng-container>
 
-          <h3>Indirect Members</h3>
-
-          <div class="member-list">
+        <ng-container *ngIf="teamTab === 'indirect'">
+          <div class="member-list" *ngIf="team.indirect.length > 0; else noIndirectMembers">
             <div *ngFor="let m of team.indirect" class="member-row">
-
               <div class="m-avatar">{{ m.name.charAt(0) }}</div>
-
               <div class="m-main">
                 <strong>{{ m.name }}</strong>
-                <span>{{ m.father }}</span>
+                <span>{{ m.father }} · ID {{ m.id }}</span>
               </div>
-
               <div class="m-side">
                 <span class="level">Level {{ m.level }}</span>
                 <small>{{ m.phone }}</small>
               </div>
-
             </div>
           </div>
+          <ng-template #noIndirectMembers>
+            <p class="empty-state">No indirect members found.</p>
+          </ng-template>
+        </ng-container>
+      </div>
 
+      <!-- Recent Transactions -->
+      <div class="section-heading">
+        <div>
+          <h2>Recent Transactions</h2>
+          <p>Latest wallet activity</p>
         </div>
+        <span class="count-pill">Total: {{ wallet.personalTxnCount }}</span>
+      </div>
 
-        <!-- Personal Transactions -->
-        <div class="section-heading">
-          <div>
-            <h2>Recent Transactions</h2>
-            <p>Your latest wallet activity</p>
-          </div>
-        </div>
-
-        <div class="transaction-card">
-
+      <div class="transaction-card">
+        <ng-container *ngIf="walletTxns.length > 0; else noWalletTxns">
           <div *ngFor="let t of walletTxns" class="txn-row">
-
-            <div class="t-icon">
+            <div class="t-icon" [class.debit]="t.type.toLowerCase() === 'debit'">
               <ion-icon name="arrow-down-outline"></ion-icon>
             </div>
-
             <div class="t-main">
               <strong>{{ t.member }}</strong>
               <span>{{ t.remarks }}</span>
-              <small>{{ t.date }} · ID {{ t.memberId }}</small>
+              <small>{{ t.date | date:'dd-MM-yyyy hh:mm a' }} · ID {{ t.memberId }} · {{ t.type }}</small>
             </div>
-
-            <div class="t-amount">
-              +{{ t.amount | currency:'INR' }}
+            <div class="t-amount" [class.debit]="t.type.toLowerCase() === 'debit'">
+              {{ t.type.toLowerCase() === 'debit' ? '-' : '+' }}{{ t.amount | currency:'INR' }}
             </div>
-
           </div>
+        </ng-container>
 
-          <p class="foot-note">
-            Showing the latest 10 transactions.
-          </p>
+        <ng-template #noWalletTxns>
+          <p class="empty-state">No wallet transactions available yet.</p>
+        </ng-template>
+      </div>
 
+      <!-- Commission History -->
+      <div class="section-heading">
+        <div>
+          <h2>Commission History</h2>
+          <p>Earned team commissions</p>
         </div>
+      </div>
 
-        <!-- Commission -->
-        <div class="section-heading">
-          <div>
-            <h2>Commission History</h2>
-            <p>Your earned team commissions</p>
-          </div>
-        </div>
-
-        <div class="transaction-card">
-
+      <div class="transaction-card">
+        <ng-container *ngIf="commissionTxns.length > 0; else noCommissionTxns">
           <div *ngFor="let c of commissionTxns" class="txn-row">
-
             <div class="t-icon commission-icon">
               {{ c.percent | number:'1.0-0' }}%
             </div>
-
             <div class="t-main">
-              <strong>Commission {{ c.percent | number:'1.2-2' }}%</strong>
-              <small>{{ c.date }}</small>
+              <strong>{{ c.name || ('Commission ' + (c.percent | number:'1.2-2') + '%') }}</strong>
+              <small>
+                {{ c.date | date:'dd-MM-yyyy hh:mm a' }}
+                <ng-container *ngIf="c.level !== null"> · Level {{ c.level }}</ng-container>
+              </small>
             </div>
-
             <div class="t-amount">
               +{{ c.amount | currency:'INR' }}
             </div>
-
           </div>
+        </ng-container>
 
-          <p class="foot-note">
-            Showing the latest 10 transactions.
-          </p>
-
-        </div>
-
-        <footer class="page-foot">
-          © 2026 Janta Global Group. All rights reserved.
-        </footer>
-
-      </section>
-    </main>
+        <ng-template #noCommissionTxns>
+          <p class="empty-state">No commission transactions available yet.</p>
+        </ng-template>
+      </div>
+    </section>
   </div>
 </ion-content>
+
+<app-bottom-nav active="dashboard"></app-bottom-nav>

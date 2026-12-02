@@ -1,0 +1,189 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="page-toolbar">
+    <ion-buttons slot="start" class="start-actions">
+  
+      <button
+        type="button"
+        class="nav-icon-btn"
+        (click)="goBack()"
+        aria-label="Go back"
+      >
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </button>
+    </ion-buttons>
+
+    <ion-title>Downline Purchases</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="page-content" [fullscreen]="true">
+  <div class="page-shell">
+    <!-- Hero + embedded search -->
+    <section class="page-hero">
+      <div class="page-hero-top">
+        <div>
+          <span class="hero-eyebrow">DOWNLINE ACTIVITY</span>
+          <h1>Direct Downline QR Purchases</h1>
+          <p>View purchases, delivery status and history</p>
+        </div>
+        <div class="hero-badge-icon">
+          <ion-icon name="qr-code-outline"></ion-icon>
+        </div>
+      </div>
+
+      <div class="dp-search">
+        <ion-icon name="search-outline"></ion-icon>
+        <input
+          type="text"
+          placeholder="Search member name, ID or purchase #..."
+          [value]="query"
+          (input)="onSearch($event)"
+        />
+        <button type="button" *ngIf="query" (click)="clearSearch()" aria-label="Clear search">
+          <ion-icon name="close-circle"></ion-icon>
+        </button>
+      </div>
+
+      <div class="hero-glow"></div>
+    </section>
+
+    <!-- Stats -->
+    <div class="dp-stats">
+      <div class="dp-stat">
+        <div class="dp-stat-icon blue"><ion-icon name="cart-outline"></ion-icon></div>
+        <span>Total Purchased</span>
+        <strong>{{ totalPurchased }}</strong>
+      </div>
+      <div class="dp-stat">
+        <div class="dp-stat-icon green"><ion-icon name="cube-outline"></ion-icon></div>
+        <span>Total Delivered</span>
+        <strong class="green">{{ totalDelivered }}</strong>
+      </div>
+      <div class="dp-stat">
+        <div class="dp-stat-icon red"><ion-icon name="time-outline"></ion-icon></div>
+        <span>Pending QR</span>
+        <strong class="red">{{ totalPending }}</strong>
+      </div>
+      <div class="dp-stat">
+        <div class="dp-stat-icon yellow">₹</div>
+        <span>Total Amount</span>
+        <strong>{{ inr(totalAmount) }}</strong>
+      </div>
+    </div>
+
+    <!-- List header -->
+    <div class="section-head">
+      <h2>Purchase Details</h2>
+      <span>{{ filtered.length }} {{ filtered.length === 1 ? 'record' : 'records' }}</span>
+    </div>
+
+    <!-- Purchase cards -->
+    <article class="surface-card dp-card" *ngFor="let p of filtered; trackBy: trackById">
+      <div class="dp-card-top">
+        <div class="dp-avatar">{{ initials(p.member) }}</div>
+        <div class="dp-who">
+          <b>{{ p.member }}</b>
+          <small>Member ID: {{ p.memberId }} · Introducer: {{ p.introducerId }}</small>
+        </div>
+        <span class="dp-status" [ngClass]="p.status.toLowerCase()">{{ p.status }}</span>
+      </div>
+
+      <div class="dp-pills">
+        <span class="pill blue">{{ p.purchased }} QR <i>Purchased</i></span>
+        <span class="pill green">{{ p.delivered }} QR <i>Delivered</i></span>
+        <span class="pill red">{{ p.purchased - p.delivered }} QR <i>Pending</i></span>
+      </div>
+
+      <div class="dp-progress">
+        <div class="dp-progress-top">
+          <span>Delivery Progress</span>
+          <b>{{ progress(p) }}%</b>
+        </div>
+        <div class="dp-bar">
+          <div class="dp-bar-fill" [style.width.%]="progress(p)"></div>
+        </div>
+      </div>
+
+      <div class="dp-tear"></div>
+
+      <div class="dp-meta">
+        <div class="meta-box">
+          <small>Purchase ID</small>
+          <a>#{{ p.id }}</a>
+        </div>
+        <div class="meta-box">
+          <small>Amount</small>
+          <b>{{ inr(p.amount) }}</b>
+        </div>
+        <div class="meta-box">
+          <small>Date</small>
+          <b>{{ p.date | date: 'dd MMM yyyy' }}</b>
+          <em>{{ p.date | date: 'hh:mm a' }}</em>
+        </div>
+      </div>
+
+      <button type="button" class="dp-view" (click)="open(p)">
+        <ion-icon name="eye-outline"></ion-icon>
+        View Details
+      </button>
+    </article>
+
+    <!-- Empty state -->
+    <div class="empty-card" *ngIf="!filtered.length">
+      <div class="empty-icon"><ion-icon name="qr-code-outline"></ion-icon></div>
+      <h3>{{ query ? 'No matching purchases' : 'No purchases yet' }}</h3>
+      <p>
+        {{
+          query
+            ? 'Try a different member name or purchase ID.'
+            : 'QR purchases made by your direct downline will show up here.'
+        }}
+      </p>
+    </div>
+  </div>
+</ion-content>
+
+<!-- Details bottom sheet -->
+<ion-modal
+  class="dp-sheet"
+  [isOpen]="!!selected"
+  [initialBreakpoint]="0.75"
+  [breakpoints]="[0, 0.75]"
+  [backdropBreakpoint]="0.2"
+  (didDismiss)="selected = null"
+>
+  <ng-template>
+    <div class="dp-sheet-body" *ngIf="selected as s">
+      <div class="dp-sheet-head">
+        <div>
+          <span class="sheet-eyebrow">PURCHASE DETAILS</span>
+          <h2>Purchase #{{ s.id }}</h2>
+          <p>{{ s.date | date: 'dd MMM yyyy, hh:mm a' }}</p>
+        </div>
+        <span class="dp-status" [ngClass]="s.status.toLowerCase()">{{ s.status }}</span>
+      </div>
+
+      <div class="dp-sheet-rows">
+        <div><span>Member</span><b>{{ s.member }}</b></div>
+        <div><span>Member ID</span><b>{{ s.memberId }}</b></div>
+        <div><span>Introducer ID</span><b>{{ s.introducerId }}</b></div>
+        <div><span>QR Purchased</span><b>{{ s.purchased }}</b></div>
+        <div><span>QR Delivered</span><b>{{ s.delivered }}</b></div>
+        <div><span>QR Pending</span><b>{{ s.purchased - s.delivered }}</b></div>
+        <div><span>Amount</span><b>{{ inr(s.amount) }}</b></div>
+      </div>
+
+      <div class="dp-progress">
+        <div class="dp-progress-top">
+          <span>Delivery Progress</span>
+          <b>{{ progress(s) }}%</b>
+        </div>
+        <div class="dp-bar">
+          <div class="dp-bar-fill" [style.width.%]="progress(s)"></div>
+        </div>
+      </div>
+
+      <button type="button" class="primary-cta" (click)="selected = null">Close</button>
+    </div>
+  </ng-template>
+</ion-modal>

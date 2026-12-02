@@ -1,0 +1,154 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="page-toolbar">
+    <ion-buttons slot="start" class="start-actions">
+    
+      <button
+        type="button"
+        class="nav-icon-btn"
+        (click)="goBack()"
+        aria-label="Go back"
+      >
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </button>
+    </ion-buttons>
+
+    <ion-title>Cash Request</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="page-content" [fullscreen]="true">
+  <div class="page-shell">
+    <!-- Hero -->
+    <section class="page-hero">
+      <div class="page-hero-top">
+        <div>
+          <span class="hero-eyebrow">CASH WITHDRAWAL</span>
+          <h1>Cash Request</h1>
+          <p>Request cash payout directly from your wallet balance</p>
+        </div>
+        <div class="hero-badge-icon">
+          <ion-icon name="cash-outline"></ion-icon>
+        </div>
+      </div>
+
+      <div class="hero-wallet">
+        <div class="hero-wallet-left">
+          <div class="hero-wallet-icon">
+            <ion-icon name="wallet-outline"></ion-icon>
+          </div>
+          <div class="hero-wallet-text">
+            <span>Available Wallet Balance</span>
+            <strong>{{ inr(walletBalance) }}</strong>
+          </div>
+        </div>
+        <span class="hero-pill">Instant Review</span>
+      </div>
+
+      <div class="hero-glow"></div>
+    </section>
+
+    <!-- Request form -->
+    <section class="surface-card">
+      <div class="card-head">
+        <h2>Request Cash</h2>
+        <span class="soft-pill">Wallet Payout</span>
+      </div>
+
+      <div class="cr-field">
+        <label for="cr-amount">Request Amount (₹)</label>
+        <div class="cr-amount" [class.invalid]="error">
+          <span>₹</span>
+          <input
+            id="cr-amount"
+            type="text"
+            inputmode="decimal"
+            placeholder="Enter amount"
+            [value]="amount"
+            (input)="onAmountInput($event)"
+          />
+        </div>
+        <small class="cr-error" *ngIf="error">{{ error }}</small>
+
+        <div class="cr-chips">
+          <button
+            type="button"
+            *ngFor="let q of quickAmounts"
+            [class.on]="amount === '' + q"
+            (click)="setAmount(q)"
+            [disabled]="q > walletBalance"
+          >
+            ₹{{ q }}
+          </button>
+          <button
+            type="button"
+            [class.on]="amount === '' + walletBalance && walletBalance > 0"
+            (click)="setAmount(walletBalance)"
+            [disabled]="walletBalance <= 0"
+          >
+            Max
+          </button>
+        </div>
+      </div>
+
+      <div class="cr-field">
+        <label for="cr-remarks">Remarks <em>(optional)</em></label>
+        <textarea
+          id="cr-remarks"
+          rows="3"
+          maxlength="200"
+          placeholder="Add a note for this cash request..."
+          [value]="remarks"
+          (input)="remarks = $any($event.target).value"
+        ></textarea>
+        <small class="cr-count">{{ remarks.length }}/200</small>
+      </div>
+
+      <button type="button" class="primary-cta" [disabled]="loading" (click)="submit()">
+        <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
+        <ng-container *ngIf="!loading">
+          <ion-icon name="send-outline"></ion-icon>
+          Submit Cash Request
+        </ng-container>
+      </button>
+    </section>
+
+    <!-- Success banner -->
+    <div class="cr-success" *ngIf="justSubmitted">
+      <div class="cr-success-icon">
+        <ion-icon name="checkmark-circle"></ion-icon>
+      </div>
+      <span>Your cash request has been submitted and is waiting for approval.</span>
+    </div>
+
+    <!-- History -->
+    <div class="section-head">
+      <h2>My Cash Request History</h2>
+      <span *ngIf="history.length">
+        {{ history.length }} {{ history.length === 1 ? 'request' : 'requests' }}
+      </span>
+    </div>
+
+    <article class="cr-item" *ngFor="let r of history; trackBy: trackById">
+      <div class="cr-item-top">
+        <div>
+          <small>Request #{{ r.id }}</small>
+          <strong>{{ inr(r.amount) }}</strong>
+        </div>
+        <span class="cr-badge" [ngClass]="r.status.toLowerCase()">{{ r.status }}</span>
+      </div>
+
+      <div class="cr-rows">
+        <div><span>Request Date</span><b>{{ r.date | date: 'dd MMM yyyy, hh:mm a' }}</b></div>
+        <div *ngIf="r.remarks"><span>Remarks</span><b>{{ r.remarks }}</b></div>
+        <div *ngIf="r.adminRemarks"><span>Admin Remarks</span><b>{{ r.adminRemarks }}</b></div>
+        <div *ngIf="r.processedDate"><span>Processed Date</span><b>{{ r.processedDate | date: 'dd MMM yyyy, hh:mm a' }}</b></div>
+      </div>
+    </article>
+
+    <div class="empty-card" *ngIf="!history.length">
+      <div class="empty-icon"><ion-icon name="cash-outline"></ion-icon></div>
+      <h3>No cash requests found</h3>
+      <p>Your submitted cash requests and approval status will show up here.</p>
+    </div>
+  </div>
+</ion-content>

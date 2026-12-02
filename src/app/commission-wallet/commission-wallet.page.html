@@ -1,0 +1,169 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="page-toolbar">
+    <ion-buttons slot="start" class="start-actions">
+     
+      <button
+        type="button"
+        class="nav-icon-btn"
+        (click)="goBack()"
+        aria-label="Go back"
+      >
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </button>
+    </ion-buttons>
+
+    <ion-title>Commission Wallet</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="page-content" [fullscreen]="true">
+  <div class="page-shell">
+    <!-- Hero -->
+    <section class="page-hero">
+      <div class="page-hero-top">
+        <div>
+          <span class="hero-eyebrow">COMMISSION TRANSFER</span>
+          <h1>Commission to Wallet</h1>
+          <p>Transfer your earned commission directly to your main wallet</p>
+        </div>
+        <div class="hero-badge-icon">
+          <ion-icon name="wallet-outline"></ion-icon>
+        </div>
+      </div>
+
+      <div class="hero-wallet">
+        <div class="hero-wallet-left">
+          <div class="hero-wallet-icon">
+            <ion-icon name="swap-horizontal-outline"></ion-icon>
+          </div>
+          <div class="hero-wallet-text">
+            <span>Available Commission</span>
+            <strong>{{ inr(available) }}</strong>
+          </div>
+        </div>
+        <span class="hero-pill">Min {{ inr(minNet, 0) }}</span>
+      </div>
+
+      <div class="hero-glow"></div>
+    </section>
+
+    <!-- Success banner -->
+    <section class="cw-success" *ngIf="done">
+      <div class="cw-success-top">
+        <div class="cw-success-icon">
+          <ion-icon name="checkmark-circle"></ion-icon>
+        </div>
+        <div>
+          <h2>Transfer Successful</h2>
+          <p>The net amount has been credited to your main wallet.</p>
+        </div>
+      </div>
+      <div class="cw-success-grid">
+        <div class="success-tile"><span>Commission Used</span><b>{{ inr(done.gross) }}</b></div>
+        <div class="success-tile"><span>Credited</span><b>{{ inr(done.net) }}</b></div>
+      </div>
+    </section>
+
+    <!-- Info notes -->
+    <div class="cw-note info">
+      <ion-icon name="information-circle-outline"></ion-icon>
+      <span>
+        A {{ deductionRate }}% deduction applies to the available commission. The
+        remaining {{ 100 - deductionRate }}% will be credited to your wallet.
+      </span>
+    </div>
+
+    <div class="cw-note warn">
+      <ion-icon name="warning-outline"></ion-icon>
+      <span>
+        <b>Minimum Transfer Amount {{ inr(minNet, 0) }}.</b> Your net amount must
+        be {{ inr(minNet, 0) }} or more to transfer commission to your wallet.
+      </span>
+    </div>
+
+    <!-- Stats -->
+    <div class="cw-stats">
+      <div class="cw-stat">
+        <span>Available Commission</span>
+        <strong>{{ inr(available) }}</strong>
+      </div>
+      <div class="cw-stat">
+        <span>Deduction ({{ deductionRate }}%)</span>
+        <strong class="red">− {{ inr(deduction) }}</strong>
+      </div>
+    </div>
+
+    <!-- Net amount -->
+    <section class="cw-net" [class.low]="available > 0 && !canTransfer">
+      <div class="cw-net-head">
+        <span>Net Amount to be Credited</span>
+        <span class="soft-pill">{{ 100 - deductionRate }}% Payout</span>
+      </div>
+      <strong>{{ inr(net) }}</strong>
+      <small>Calculated after {{ deductionRate }}% deduction</small>
+    </section>
+
+    <p class="cw-consent">
+      By continuing, you request transfer of your available commission after the
+      {{ deductionRate }}% deduction.
+    </p>
+
+    <button
+      type="button"
+      class="primary-cta"
+      [disabled]="!canTransfer"
+      (click)="sheet = true"
+    >
+      <ion-icon name="swap-horizontal-outline"></ion-icon>
+      Transfer to Wallet
+    </button>
+
+    <p class="cw-hint" *ngIf="!canTransfer">
+      <ng-container *ngIf="available === 0">
+        You have no commission available to transfer yet.
+      </ng-container>
+      <ng-container *ngIf="available > 0">
+        You need {{ inr(minNet - net) }} more net commission to transfer.
+      </ng-container>
+    </p>
+  </div>
+</ion-content>
+
+<!-- Confirm bottom sheet -->
+<ion-modal
+  class="cw-sheet"
+  [isOpen]="sheet"
+  [initialBreakpoint]="0.68"
+  [breakpoints]="[0, 0.68]"
+  [backdropBreakpoint]="0.2"
+  [canDismiss]="!loading"
+  (didDismiss)="sheet = false"
+>
+  <ng-template>
+    <div class="cw-sheet-body">
+      <span class="sheet-eyebrow">WALLET TRANSFER</span>
+      <h2>Confirm Transfer</h2>
+      <p class="sub">Please review the breakdown before continuing.</p>
+
+      <div class="cw-sheet-rows">
+        <div class="cw-row"><span>Available Commission</span><b>{{ inr(available) }}</b></div>
+        <div class="cw-row"><span>Deduction ({{ deductionRate }}%)</span><b class="red">− {{ inr(deduction) }}</b></div>
+      </div>
+
+      <div class="cw-sheet-total">
+        <span>Amount Credited to Wallet</span>
+        <strong>{{ inr(net) }}</strong>
+      </div>
+
+      <div class="cw-actions">
+        <button type="button" class="cw-btn cw-cancel" [disabled]="loading" (click)="sheet = false">
+          Cancel
+        </button>
+        <button type="button" class="primary-cta" [disabled]="loading" (click)="confirm()">
+          <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
+          <span *ngIf="!loading">Confirm Transfer</span>
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</ion-modal>

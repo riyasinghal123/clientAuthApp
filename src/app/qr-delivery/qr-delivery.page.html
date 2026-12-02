@@ -1,0 +1,133 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="page-toolbar">
+    <ion-buttons slot="start" class="start-actions">
+      <button
+        type="button"
+        class="nav-icon-btn"
+        (click)="goBack()"
+        aria-label="Go back"
+      >
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </button>
+    </ion-buttons>
+
+    <ion-title>QR Delivery</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="page-content" [fullscreen]="true">
+  <div class="page-shell">
+    <!-- Hero -->
+    <section class="page-hero">
+      <div class="page-hero-top">
+        <div>
+          <span class="hero-eyebrow">QR FULFILLMENT</span>
+          <h1>My QR Delivery Status</h1>
+          <p>Track your QR purchase orders and delivery history</p>
+        </div>
+        <div class="hero-badge-icon">
+          <ion-icon name="cube-outline"></ion-icon>
+        </div>
+      </div>
+
+      <div class="hero-wallet">
+        <div class="hero-wallet-left">
+          <div class="hero-wallet-icon">
+            <ion-icon name="cart-outline"></ion-icon>
+          </div>
+          <div class="hero-wallet-text">
+            <span>Total Purchase Amount</span>
+            <strong>{{ inr(totalAmount) }}</strong>
+          </div>
+        </div>
+        <span class="hero-pill">{{ orders.length }} {{ orders.length === 1 ? 'Order' : 'Orders' }}</span>
+      </div>
+
+      <div class="hero-glow"></div>
+    </section>
+
+    <!-- Summary stats -->
+    <div class="qd-stats">
+      <div class="qd-stat">
+        <span>Purchased</span>
+        <strong>{{ totalPurchased }}</strong>
+        <small>QR Codes</small>
+      </div>
+      <div class="qd-stat">
+        <span>Delivered</span>
+        <strong class="green">{{ totalDelivered }}</strong>
+        <small>QR Codes</small>
+      </div>
+      <div class="qd-stat">
+        <span>Pending</span>
+        <strong class="amber">{{ totalPending }}</strong>
+        <small>QR Codes</small>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <h2>Order History</h2>
+      <span>{{ orders.length }} {{ orders.length === 1 ? 'order' : 'orders' }}</span>
+    </div>
+
+    <!-- Orders -->
+    <article class="qd-order" *ngFor="let o of orders; trackBy: trackById">
+      <header class="qd-order-head">
+        <div>
+          <h2>Order #{{ o.id }}</h2>
+          <p>Purchase Date: {{ o.date | date: 'dd MMM yyyy' }}</p>
+        </div>
+        <span class="qd-badge" [ngClass]="status(o).toLowerCase()">{{ status(o) }}</span>
+      </header>
+
+      <div class="qd-order-body">
+        <div class="qd-grid">
+          <div class="qd-tile"><small>Purchased</small><b>{{ o.purchased }}</b></div>
+          <div class="qd-tile"><small>Delivered</small><b class="green">{{ o.delivered }}</b></div>
+          <div class="qd-tile"><small>Pending</small><b class="amber">{{ o.purchased - o.delivered }}</b></div>
+          <div class="qd-tile"><small>Unit Price</small><b>{{ inr(o.unitPrice) }}</b></div>
+        </div>
+
+        <div class="qd-progress">
+          <div class="qd-progress-top">
+            <span>Delivery Progress</span>
+            <b>{{ progress(o) }}%</b>
+          </div>
+          <div class="qd-bar">
+            <div class="qd-bar-fill" [style.width.%]="progress(o)"></div>
+          </div>
+        </div>
+
+        <div class="qd-history">
+          <h3><ion-icon name="time-outline"></ion-icon> Complete Delivery History</h3>
+
+          <div class="qd-empty-note" *ngIf="!o.history.length">
+            No QR delivery has been recorded yet.
+          </div>
+
+          <ul class="qd-timeline" *ngIf="o.history.length">
+            <li *ngFor="let h of o.history">
+              <span class="dot"></span>
+              <div>
+                <b>{{ h.qty }} QR {{ h.qty === 1 ? 'code' : 'codes' }} delivered</b>
+                <small>{{ h.date | date: 'dd MMM yyyy, hh:mm a' }}</small>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="qd-total">
+          <span>Total Purchase Amount</span>
+          <b>{{ inr(o.purchased * o.unitPrice) }}</b>
+        </div>
+      </div>
+    </article>
+
+    <!-- Empty state -->
+    <div class="empty-card" *ngIf="!orders.length">
+      <div class="empty-icon"><ion-icon name="cube-outline"></ion-icon></div>
+      <h3>No QR orders yet</h3>
+      <p>Your QR purchases and their delivery status will show up here.</p>
+    </div>
+  </div>
+</ion-content>

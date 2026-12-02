@@ -1,13 +1,38 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>mpin</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content [fullscreen]="true" class="auth theme-brand">
+  <div class="auth-hero">
+    <div class="circle c1"></div>
+    <div class="circle c2"></div>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">mpin</ion-title>
-    </ion-toolbar>
-  </ion-header>
+    <button type="button" class="back-btn" (click)="back()" aria-label="Go back">
+      <ion-icon name="chevron-back"></ion-icon>
+    </button>
+
+    <p class="eyebrow">QUICK ACCESS</p>
+    <h1>Enter MPIN</h1>
+  </div>
+
+  <div class="auth-sheet center">
+    <p class="auth-note">Enter your 4-digit MPIN to unlock your account quickly.</p>
+
+    <div class="dots" aria-label="MPIN progress">
+      @for (i of dots; track i) {
+        <span class="dot" [class.filled]="pin.length > i"></span>
+      }
+    </div>
+
+    <p class="auth-error" role="alert">{{ error }}</p>
+
+    <div class="keypad">
+      @for (d of digits; track d) {
+        <button type="button" class="key" (click)="press(d)">{{ d }}</button>
+      }
+      <button type="button" class="key ghost" (click)="back()" aria-label="Use password">
+        <span class="key-text">Pass</span>
+      </button>
+      <button type="button" class="key" (click)="press('0')">0</button>
+      <button type="button" class="key" (click)="remove()" aria-label="Backspace">
+        <ion-icon name="backspace-outline"></ion-icon>
+      </button>
+    </div>
+  </div>
 </ion-content>
